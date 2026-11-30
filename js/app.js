@@ -84,5 +84,5 @@ for(const id of ['stairs','room','ceiling','cutaway','fullPlan','stairOnly','cor
 $('lightingMode').addEventListener('change',()=>{$('giSettings').classList.toggle('hidden',$('lightingMode').value!=='gi');state.three?.setLighting($('lightingMode').value)});
 $('giQuality').addEventListener('change',()=>state.three?.restartGI());
 $('giExposure').addEventListener('input',()=>{$('giExposureV').value=(+$('giExposure').value/100).toFixed(2);state.three?.restartGI()});
-$('giRestart').addEventListener('click',()=>state.three?.restartGI());
+$('giRestart').addEventListener('click',()=>state.three?.restartGI());$('giPause').addEventListener('click',()=>state.three?.pauseGI());
 try{state.three=await createRenderer();await state.three.setLighting($('lightingMode').value)}catch(e){status.textContent='Vector preview · WebGL unavailable';$('lightingStatus').textContent='WebGL required for lighting modes';console.warn(e)}

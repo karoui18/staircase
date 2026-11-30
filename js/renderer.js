@@ -30,6 +30,7 @@ export async function createRenderer(){
   draw3();
  }
  function restartGI(){if(mode==='gi')draw3()}
+ function pauseGI(){if(mode==='gi'&&gi)gi.togglePause()}
 
 const c=document.createElement('canvas');c.width=256;c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#f9f1e5';ctx.fillRect(0,0,256,512);let seed=12345;const rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<600;i++){let x=rnd()*256;ctx.strokeStyle=`rgba(92,54,22,${rnd()*.035})`;ctx.lineWidth=.35+rnd()*.85;ctx.beginPath();ctx.moveTo(x,0);for(let y=16;y<=512;y+=16)ctx.lineTo(x+2*Math.sin(y*.025+i)+Math.sin(y*.06+i),y);ctx.stroke()}const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
 const floorTex=new T.CanvasTexture(parquetGrainCanvas());floorTex.colorSpace=T.SRGBColorSpace;floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
@@ -70,6 +71,6 @@ if(stairMaterials.includes(o.mat)){
  uv.needsUpdate=true;
 }
 g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=!['floor','ceiling','wall','slabEdge','doorPanel','metal','frame','skirting','wc'].includes(o.mat);m.receiveShadow=!['door','doorPanel','metal','frame','ceiling','slabEdge'].includes(o.mat);m.userData.part=o.pick;group.add(m);if(o.mat==='floor')addParquet(o)}}
-rebuild3();draw3();stage.replaceChildren(renderer.domElement);const ray=new T.Raycaster(),ndc=new T.Vector2();const api={draw:draw3,rebuild:rebuild3,setLighting,restartGI,pick:(x,y)=>{const b=renderer.domElement.getBoundingClientRect();if(!b.width||!b.height)return null;ndc.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1);ray.setFromCamera(ndc,['persp','wcExit'].includes($('view').value)?camera:ortho);const hits=ray.intersectObjects(group.children,false);return hits[0]?.object.userData.part||null}};draw3();status.textContent='Live 3D · Physically based materials';return api;
+rebuild3();draw3();stage.replaceChildren(renderer.domElement);const ray=new T.Raycaster(),ndc=new T.Vector2();const api={draw:draw3,rebuild:rebuild3,setLighting,restartGI,pauseGI,pick:(x,y)=>{const b=renderer.domElement.getBoundingClientRect();if(!b.width||!b.height)return null;ndc.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1);ray.setFromCamera(ndc,['persp','wcExit'].includes($('view').value)?camera:ortho);const hits=ray.intersectObjects(group.children,false);return hits[0]?.object.userData.part||null}};draw3();status.textContent='Live 3D · Physically based materials';return api;
 
 }
