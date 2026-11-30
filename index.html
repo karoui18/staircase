@@ -112,47 +112,86 @@ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),sub=(a,b)=>a.map((v,i)=>v-b[i]);
 function target(){return $('room').checked?[1.52,1.00,.72]:[.985,.98,.41]}
 function faces(o){const bottom=o.pts.map(([x,z])=>[x,o.lo(x),z]),top=o.pts.map(([x,z])=>[x,o.hi(x),z]);return [{v:top,k:1.13},{v:bottom,k:.7},...o.pts.map((_,i)=>({v:[bottom[i],bottom[(i+1)%bottom.length],top[(i+1)%top.length],top[i]],k:.84+.16*Math.abs((top[(i+1)%top.length][0]-top[i][0])/(Math.hypot(top[(i+1)%top.length][0]-top[i][0],top[(i+1)%top.length][2]-top[i][2])||1))}))]}
 function shade(hex,k){return '#'+[1,3,5].map(i=>Math.round(Math.min(255,parseInt(hex.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('')}
-// Hungarian-point parquet: mitred 45° boards, not a staggered herringbone.
-// World +X is cabinet left-to-right. The chevron peaks point along +X.
-// One shared seamless tile drives the SVG and WebGL floor.
-const parquet={pitch:.14,run:.28,cols:12,rows:4,width:1.68,depth:1.12,tones:['#c99a59','#d5aa6b','#bd8b4e','#d0a063','#c59453','#dab173','#c69b61','#b98b52']};
+// Hungarian-point parquet, with real board polygons and world-space grain.
+// +X is cabinet left-to-right. Alternating 45-degree rows create right-pointing peaks.
+const parquet={pitch:.14,run:.28,tones:['#c48f4f','#d4a669','#b68143','#cc9958','#c18b4d','#d5aa6b','#be9259','#b98a50']};
 const mod=(n,m)=>(n%m+m)%m;
-function parquetBoards(){
- const p=parquet,out=[];
- for(let j=0;j<p.rows;j++){
-  const z=j*p.run,offset=j%2===0?0:p.run,delta=j%2===0?p.run:-p.run;
-  for(let i=-3;i<p.cols+1;i++){
-   const x=i*p.pitch+offset,ii=mod(i,p.cols),hash=(ii*37+j*19+ii*j*7)%p.tones.length;
-   out.push({pts:[[x,z],[x+p.pitch,z],[x+p.pitch+delta,z+p.run],[x+delta,z+p.run]],color:p.tones[hash],seed:ii*137+j*97,delta});
+function floorBounds(o){
+ return {minX:Math.min(...o.pts.map(p=>p[0])),maxX:Math.max(...o.pts.map(p=>p[0])),minZ:Math.min(...o.pts.map(p=>p[1])),maxZ:Math.max(...o.pts.map(p=>p[1]))};
+}
+function clipBoard(poly,b){
+ for(const [axis,edge,sign] of [[0,b.minX,1],[0,b.maxX,-1],[1,b.minZ,1],[1,b.maxZ,-1]]){
+  const next=[];for(let i=0;i<poly.length;i++){
+   const a=poly[i],c=poly[(i+1)%poly.length],inside=p=>sign*(p[axis]-edge)>=-1e-10,ia=inside(a),ic=inside(c);
+   if(ia)next.push(a);
+   if(ia!==ic){const t=(edge-a[axis])/(c[axis]-a[axis]);const p=a.map((v,k)=>v+t*(c[k]-v));p[axis]=edge;next.push(p)}
+  }poly=next;if(!poly.length)break;
+ }
+ return poly;
+}
+function polygonArea(p){return Math.abs(p.reduce((a,v,i)=>{const w=p[(i+1)%p.length];return a+v[0]*w[1]-w[0]*v[1]},0))/2}
+function floorBoards(bounds){
+ const {pitch,run,tones}=parquet,out=[];
+ const joint=.002;
+ for(let j=Math.floor(bounds.minZ/run);j<Math.ceil(bounds.maxZ/run);j++){
+  const z=j*run,offset=mod(j,2)*run,dir=mod(j,2)===0?1:-1,delta=dir*run;
+  for(let i=Math.floor((bounds.minX-offset-Math.max(0,delta))/pitch)-1;i<=Math.ceil((bounds.maxX-offset-Math.min(0,delta))/pitch)+1;i++){
+   const x=i*pitch+offset;
+   // Leave a narrow dark joint in both directions. Mitred board tips share the same seam.
+   const point=(u,t)=>[x+u+delta*t,z+run*t];
+   const lo=joint/(2*run),hi=1-lo,pad=joint/Math.sqrt(2);
+   const raw=[point(pad,lo),point(pitch-pad,lo),point(pitch-pad,hi),point(pad,hi)];
+   const pts=clipBoard(raw,bounds);
+   if(pts.length<3||polygonArea(pts)<1e-9)continue;
+   const hash=mod(i*37+j*19+i*j*7,tones.length);
+   out.push({pts,color:tones[hash],seed:mod(i*137+j*97,1009),x,z,dir,delta});
   }
  }
  return out;
 }
 function boardGrain(b){
- const [x,z]=b.pts[0],lines=[];
- for(let n=1;n<9;n++){
-  const f=n/9,base=x+f*parquet.pitch,phase=(b.seed+n*17)*.13;
-  lines.push(Array.from({length:9},(_,i)=>{const t=i/8;return [base+b.delta*t+.0025*Math.sin(t*7+phase)*Math.sin(Math.PI*t),z+parquet.run*t]}));
+ const lines=[];
+ for(let n=1;n<14;n++){
+  const f=n/14,base=b.x+f*parquet.pitch,phase=(b.seed+n*17)*.13;
+  lines.push(Array.from({length:13},(_,i)=>{const t=i/12;return [base+b.delta*t+.0028*Math.sin(t*8+phase)*Math.sin(Math.PI*t),b.z+parquet.run*t]}));
  }
  return lines;
 }
-function parquetPattern(transform){
- return '<pattern id="parquet" patternUnits="userSpaceOnUse" width="'+parquet.width+'" height="'+parquet.depth+'" patternTransform="'+transform+'"><rect width="'+parquet.width+'" height="'+parquet.depth+'" fill="#c69958"/>'+parquetBoards().map(b=>'<polygon points="'+b.pts.map(p=>p.join(',')).join(' ')+'" fill="'+b.color+'" stroke="#8f693e" stroke-width=".0017"/>'+boardGrain(b).map(l=>'<polyline points="'+l.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#815329" stroke-opacity=".14" stroke-width=".0012"/>').join('')).join('')+'</pattern>';
+function svgFloor(o,project){
+ const y=o.hi(0),toPoints=pts=>pts.map(([x,z])=>project([x,y,z]).map(n=>n.toFixed(2)).join(',')).join(' ');
+ const outline=toPoints(o.pts);
+ let markup='<defs><clipPath id="parquet-floor-clip"><polygon points="'+outline+'"/></clipPath></defs><polygon points="'+outline+'" fill="#89623d"/><g clip-path="url(#parquet-floor-clip)">';
+ for(const b of floorBoards(floorBounds(o))){
+  const p=toPoints(b.pts);
+  markup+='<polygon points="'+p+'" fill="'+b.color+'"/>';
+  // Grain strokes stay within the board: clip against its own polygon as well as the floor.
+  const id='parquet-board-'+b.seed+'-'+b.x.toFixed(4)+'-'+b.z.toFixed(4);
+  markup+='<defs><clipPath id="'+id+'"><polygon points="'+p+'"/></clipPath></defs><g clip-path="url(#'+id+')">';
+  for(const [i,l] of boardGrain(b).entries())markup+='<polyline points="'+toPoints(l)+'" fill="none" stroke="'+(i%4===0?'#f0c98e':'#825126')+'" stroke-opacity="'+(i%4===0?.48:.35)+'" stroke-width="'+(i%4===0?.62:.5)+'"/>';
+  markup+='</g>';
+ }
+ return markup+'</g>';
 }
-function parquetCanvas(){
- const c=document.createElement('canvas');c.width=1536;c.height=1024;
- const ctx=c.getContext('2d');ctx.scale(c.width/parquet.width,c.height/parquet.depth);
- ctx.fillStyle='#c69958';ctx.fillRect(0,0,parquet.width,parquet.depth);
- for(const b of parquetBoards()){
-  ctx.beginPath();b.pts.forEach(([x,z],i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));ctx.closePath();
-  ctx.fillStyle=b.color;ctx.fill();ctx.strokeStyle='#8f693e';ctx.lineWidth=.0017;ctx.stroke();
-  ctx.save();ctx.clip();ctx.strokeStyle='rgba(103,64,28,.15)';ctx.lineWidth=.0012;
-  for(const l of boardGrain(b)){ctx.beginPath();l.forEach(([x,z],i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));ctx.stroke()}
-  ctx.restore();
+function parquetGrainCanvas(){
+ const c=document.createElement('canvas');c.width=512;c.height=1024;
+ const ctx=c.getContext('2d');ctx.fillStyle='#efe2ca';ctx.fillRect(0,0,c.width,c.height);
+ let state=83721;const random=()=>((state=(state*1664525+1013904223)>>>0)/4294967296);
+ // Broad longitudinal tone variation and curved, fine grain; grayscale-ish tint
+ // multiplies each board's independent honey-oak colour.
+ for(let i=0;i<85;i++){
+  const x=random()*512,w=3+random()*30;
+  ctx.fillStyle=i%3===0?'rgba(255,255,255,.17)':'rgba(115,89,61,.10)';ctx.fillRect(x,0,w,1024);
+ }
+ for(let i=0;i<850;i++){
+  const x=random()*512,phase=random()*Math.PI*2,amp=1+random()*7;
+  ctx.strokeStyle=i%5===0?'rgba(255,255,255,.38)':'rgba(92,64,36,'+(.10+random()*.23)+')';
+  ctx.lineWidth=.55+random()*2.2;ctx.beginPath();
+  for(let y=0;y<=1024;y+=8){const q=x+amp*Math.sin(y*.007+phase)+1.4*Math.sin(y*.022+phase);if(y===0)ctx.moveTo(q,y);else ctx.lineTo(q,y)}
+  ctx.stroke();
  }
  return c;
 }
-function svgRender(){const W=stage.clientWidth||800,Hh=stage.clientHeight||450,sc=Math.min(W/4.35,Hh/3.5)*zoom*($('room').checked?1:1.22),b=cameraBasis(),t=target(),project=p=>{let q=sub(p,t);return [W/2+sc*dot(q,b.right),Hh/2-sc*dot(q,b.up)]};let fs=[];for(const o of objects)for(const f of (o.mat==='floor'?[faces(o)[0]]:faces(o))){const depth=f.v.reduce((s,p)=>s+dot(p,b.view),0)/f.v.length;fs.push({...f,depth,mat:o.mat})}fs.sort((a,b)=>(a.mat==='floor'?-100:a.depth)-(b.mat==='floor'?-100:b.depth));const origin=project([0,-.002,0]),px=project([1,-.002,0]),pz=project([0,-.002,1]),transform='matrix('+[px[0]-origin[0],px[1]-origin[1],pz[0]-origin[0],pz[1]-origin[1],...origin].join(' ')+')';let markup=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}" aria-label="Interactive vector perspective"><defs><pattern id="grain" width="7" height="60" patternUnits="userSpaceOnUse"><path d="M1 0 Q4 30 1 60 M5 0 Q3 30 5 60" stroke="#5d4025" opacity=".11" stroke-width=".45" fill="none"/></pattern>${parquetPattern(transform)}</defs>`;for(const f of fs){const p=f.v.map(v=>project(v).map(n=>n.toFixed(2)).join(',')).join(' ');markup+=`<polygon points="${p}" fill="${f.mat==='floor'?'url(#parquet)':shade(colors[f.mat],f.k)}" stroke="${shade(colors[f.mat],.76)}" stroke-width=".45" stroke-linejoin="round"/>`;if(f.mat==='wood'||f.mat==='tread')markup+=`<polygon points="${p}" fill="url(#grain)"/>`}for(const m of marks){let [x,y]=project(m.p);markup+=`<text x="${x}" y="${y}" font-size="11" text-anchor="middle" fill="#43565a" stroke="#f2efe9" stroke-width="3" paint-order="stroke" font-family="system-ui">${m.t}</text>`}stage.innerHTML=markup+'</svg>'}
+function svgRender(){const W=stage.clientWidth||800,Hh=stage.clientHeight||450,sc=Math.min(W/4.35,Hh/3.5)*zoom*($('room').checked?1:1.22),b=cameraBasis(),t=target(),project=p=>{let q=sub(p,t);return [W/2+sc*dot(q,b.right),Hh/2-sc*dot(q,b.up)]};let fs=[];for(const o of objects)for(const f of (o.mat==='floor'?[faces(o)[0]]:faces(o))){const depth=f.v.reduce((s,p)=>s+dot(p,b.view),0)/f.v.length;fs.push({...f,depth,mat:o.mat,object:o})}fs.sort((a,b)=>(a.mat==='floor'?-100:a.depth)-(b.mat==='floor'?-100:b.depth));let markup=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}" aria-label="Interactive vector perspective"><defs><pattern id="grain" width="7" height="60" patternUnits="userSpaceOnUse"><path d="M1 0 Q4 30 1 60 M5 0 Q3 30 5 60" stroke="#5d4025" opacity=".11" stroke-width=".45" fill="none"/></pattern></defs>`;for(const f of fs){if(f.mat==='floor'){markup+=svgFloor(f.object,project);continue;}const p=f.v.map(v=>project(v).map(n=>n.toFixed(2)).join(',')).join(' ');markup+=`<polygon points="${p}" fill="${shade(colors[f.mat],f.k)}" stroke="${shade(colors[f.mat],.76)}" stroke-width=".45" stroke-linejoin="round"/>`;if(f.mat==='wood'||f.mat==='tread')markup+=`<polygon points="${p}" fill="url(#grain)"/>`}for(const m of marks){let [x,y]=project(m.p);markup+=`<text x="${x}" y="${y}" font-size="11" text-anchor="middle" fill="#43565a" stroke="#f2efe9" stroke-width="3" paint-order="stroke" font-family="system-ui">${m.t}</text>`}stage.innerHTML=markup+'</svg>'}
 function thumbnail(id,r,niche){
  const saved=objects;objects=[];
  try{
@@ -186,10 +225,34 @@ function setView(){let v=$('view').value;[az,el]=v==='top'?[0,Math.PI/2-.001]:v=
 let drag=null;stage.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];stage.setPointerCapture(e.pointerId)});stage.addEventListener('pointermove',e=>{if(!drag)return;az=Math.max(-1.35,Math.min(1.35,az-(e.clientX-drag[0])*.009));el=Math.max(.02,Math.min(Math.PI/2-.001,el+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];render()});for(const ev of ['pointerup','pointercancel'])stage.addEventListener(ev,()=>drag=null);stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(2.5,zoom*Math.exp(-e.deltaY*.001)));render()},{passive:false});$('view').onchange=setView;$('reset').onclick=()=>{$('view').value='persp';setView()};for(const id of ['stairs','room','corridor','doorWidth','gap','swing','wc','stairWidth'])$(id).addEventListener('input',refresh);for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(active==='E'||active==='F')radii[active]=+$('radius').value;refresh();updateSidebar()});initSidebar();new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Interactive vector preview · Drag to orbit · Scroll to zoom · Loading Three.js for PBR rendering…';
 try{const T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');const scene=new T.Scene();scene.background=new T.Color('#eae7e0');const camera=new T.PerspectiveCamera(36,1,.05,50),ortho=new T.OrthographicCamera(-1,1,1,-1,.05,50);const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;scene.add(new T.HemisphereLight(0xfff8ec,0x9a8d7b,2.3));const sun=new T.DirectionalLight(0xfff2db,3);sun.position.set(1,5,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.1,far:16});sun.shadow.normalBias=.012;scene.add(sun);const fill=new T.DirectionalLight(0xe4eeff,.8);fill.position.set(-3,3,2);scene.add(fill);const group=new T.Group();scene.add(group);
 const c=document.createElement('canvas');c.width=256;c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#fff5e3';ctx.fillRect(0,0,256,512);let seed=12345;const rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<600;i++){let x=rnd()*256;ctx.strokeStyle=`rgba(92,54,22,${rnd()*.13})`;ctx.lineWidth=.4+rnd()*1.7;ctx.beginPath();ctx.moveTo(x,0);for(let y=16;y<=512;y+=16)ctx.lineTo(x+2*Math.sin(y*.025+i)+Math.sin(y*.06+i),y);ctx.stroke()}const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
-const floorTex=new T.CanvasTexture(parquetCanvas());floorTex.colorSpace=T.SRGBColorSpace;floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-const materials=Object.fromEntries(Object.keys(colors).map(k=>[k,new T.MeshStandardMaterial({color:k==='floor'?'#ffffff':colors[k],map:k==='floor'?floorTex:['wood','tread'].includes(k)?tex:null,roughness:k==='floor'?.52:.72})]));
-function rebuild3(){for(const o of [...group.children]){group.remove(o);o.geometry.dispose()}for(const k in materials)materials[k].color.set(k==='floor'?'#ffffff':colors[k]);for(const o of objects){const sh=new T.Shape();o.pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),v=Math.max(0,Math.min(1,p.getY(i))),l=o.lo(x);p.setY(i,l+(o.hi(x)-l)*v)}p.needsUpdate=true;if(o.mat==='floor'){const uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/parquet.width,1-p.getZ(i)/parquet.depth);uv.needsUpdate=true;}g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=o.mat!=='floor';m.receiveShadow=true;group.add(m)}}
+const floorTex=new T.CanvasTexture(parquetGrainCanvas());floorTex.colorSpace=T.SRGBColorSpace;floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+const boardMaterial=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,map:floorTex,roughness:.72,metalness:0});
+const materials=Object.fromEntries(Object.keys(colors).map(k=>[k,new T.MeshStandardMaterial({color:k==='floor'?'#89623d':colors[k],map:['wood','tread'].includes(k)?tex:null,roughness:k==='floor'?.52:.72})]));
+function addParquet(o){
+ const positions=[],uvs=[],cols=[],y=o.hi(0)+.001;
+ for(const b of floorBoards(floorBounds(o))){
+  const color=new T.Color(b.color);
+  // Keep the wood from washing out under the bright scene lights.
+  color.multiplyScalar(.67);
+  const emit=([x,z])=>{
+   const dx=x-b.x,dz=z-b.z;
+   const across=(dx-b.dir*dz)/Math.SQRT2,along=(b.dir*dx+dz)/Math.SQRT2;
+   positions.push(x,y,z);
+   uvs.push(across/.12+b.seed*.013,along/.48+b.seed*.021);
+   cols.push(color.r,color.g,color.b);
+  };
+  // XZ polygon winding reversed to give the board a +Y-facing normal.
+  for(let i=1;i<b.pts.length-1;i++){emit(b.pts[0]);emit(b.pts[i+1]);emit(b.pts[i])}
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+ geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));
+ geo.computeVertexNormals();geo.computeBoundingSphere();
+ const m=new T.Mesh(geo,boardMaterial);m.name='Honey oak chevron boards';m.receiveShadow=true;m.castShadow=false;group.add(m);
+}
+function rebuild3(){for(const o of [...group.children]){group.remove(o);o.geometry.dispose()}for(const k in materials)materials[k].color.set(k==='floor'?'#89623d':colors[k]);for(const o of objects){const sh=new T.Shape();o.pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),v=Math.max(0,Math.min(1,p.getY(i))),l=o.lo(x);p.setY(i,l+(o.hi(x)-l)*v)}p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=o.mat!=='floor';m.receiveShadow=true;group.add(m);if(o.mat==='floor')addParquet(o)}}
 function draw3(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const isOrth=$('view').value!=='persp',cam=isOrth?ortho:camera,t=target(),d=($('room').checked?6.3:4.7)/zoom;cam.position.set(t[0]+d*Math.cos(el)*Math.sin(az),t[1]+d*Math.sin(el),t[2]+d*Math.cos(el)*Math.cos(az));cam.lookAt(...t);if(isOrth){let span=Math.max(3.1,4.2*h/w)/zoom;cam.left=-span*w/h/2;cam.right=span*w/h/2;cam.top=span/2;cam.bottom=-span/2}else cam.aspect=w/h;cam.updateProjectionMatrix();renderer.render(scene,cam)}
-rebuild3();draw3();stage.replaceChildren(renderer.domElement);three={draw:draw3,rebuild:rebuild3};draw3();status.textContent='Three.js · PBR materials and procedural wood texture · Drag to orbit · Scroll to zoom';
+rebuild3();draw3();stage.replaceChildren(renderer.domElement);three={draw:draw3,rebuild:rebuild3};draw3();status.textContent='Three.js · PBR materials · individual honey-oak parquet boards · Drag to orbit · Scroll to zoom';
 }catch(e){status.textContent='Three.js CDN / WebGL unavailable — interactive SVG 3D fallback active. '+e.message;console.warn(e)}
 </script></body></html>
