@@ -43,13 +43,14 @@ function boardGrain(b){
 }
 function svgFloor(o,project){
  const y=o.hi(0),toPoints=pts=>pts.map(([x,z])=>project([x,y,z]).map(n=>n.toFixed(2)).join(',')).join(' ');
- const outline=toPoints(o.pts);
- let markup='<defs><clipPath id="parquet-floor-clip"><polygon points="'+outline+'"/></clipPath></defs><polygon points="'+outline+'" fill="#89623d"/><g clip-path="url(#parquet-floor-clip)">';
- for(const b of floorBoards(floorBounds(o))){
+ const outline=toPoints(o.pts),bounds=floorBounds(o),boards=floorBoards(bounds),key=Object.values(bounds).map(v=>Math.round(v*1000)).join('_'),clipId='parquet-floor-'+key;
+ let markup='<defs><clipPath id="'+clipId+'"><polygon points="'+outline+'"/></clipPath></defs><polygon points="'+outline+'" fill="#89623d"/><g clip-path="url(#'+clipId+')">';
+ for(const b of boards){
   const p=toPoints(b.pts);
   markup+='<polygon points="'+p+'" fill="'+b.color+'"/>';
   // Grain strokes stay within the board: clip against its own polygon as well as the floor.
-  const id='parquet-board-'+b.seed+'-'+b.x.toFixed(4)+'-'+b.z.toFixed(4);
+  if(boards.length>350)continue; // keep the expanded SVG plan responsive
+  const id='parquet-board-'+key+'-'+b.seed+'-'+b.x.toFixed(4)+'-'+b.z.toFixed(4);
   markup+='<defs><clipPath id="'+id+'"><polygon points="'+p+'"/></clipPath></defs><g clip-path="url(#'+id+')">';
   for(const [i,l] of boardGrain(b).entries())markup+='<polyline points="'+toPoints(l)+'" fill="none" stroke="'+(i%4===0?'#f0c98e':'#825126')+'" stroke-opacity="'+(i%4===0?.48:.35)+'" stroke-width="'+(i%4===0?.62:.5)+'"/>';
   markup+='</g>';

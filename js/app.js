@@ -40,7 +40,7 @@ function pickAt(e){
  if(state.three)return state.three.pick(e.clientX,e.clientY);
  return document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-part]')?.getAttribute('data-part')||null;
 }
-function setView(){let v=$('view').value;if(v==='wcExit'){$('room').checked=true;$('stairOnly').checked=false;if(+$('wcSwing').value<70)$('wcSwing').value=85;} $('wcCameraSettings').classList.toggle('hidden',v!=='wcExit');$('sceneHelp').textContent=v==='wcExit'?'WC exit · drag to look around · zoom adjusts field of view':'Tap doors / drawers · Drag to orbit · Pinch to zoom';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));[state.az,state.el]=v==='top'?[0,Math.PI/2-.001]:v==='front'?[0,.03]:v==='right'?[-1.05,.20]:v==='wcExit'?[.18,-.055]:[-.48,.10];state.zoom=1;refresh()}
+function setView(){let v=$('view').value;if(v==='wcExit'){$('room').checked=true;$('stairOnly').checked=false;if(+$('wcSwing').value<70)$('wcSwing').value=85;}if(v==='roomOverview'){$('room').checked=true;$('stairOnly').checked=false;$('groundFloor').checked=true;} $('wcCameraSettings').classList.toggle('hidden',v!=='wcExit');$('sceneHelp').textContent=v==='wcExit'?'WC exit · drag to look around · zoom adjusts field of view':'Tap doors / drawers · Drag to orbit · Pinch to zoom';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));[state.az,state.el]=v==='top'?[0,Math.PI/2-.001]:v==='front'?[0,.03]:v==='right'?[-1.05,.20]:v==='wcExit'?[0,0]:v==='roomOverview'?[-.55,.86]:[-.48,.10];state.zoom=1;refresh()}
 const setZoom=factor=>{state.zoom=Math.max(.55,Math.min(2.5,state.zoom*factor));render();};
 const rotate=(dx,dy)=>{if($('view').value==='wcExit'){state.az=Math.max(-1.30,Math.min(1.30,state.az-dx*.007));state.el=Math.max(-.65,Math.min(.65,state.el+dy*.007));}else{state.az=Math.max(-1.35,Math.min(1.35,state.az-dx*.009));state.el=Math.max(.02,Math.min(Math.PI/2-.001,state.el+dy*.009));}render();};
 const pointers=new Map();let gestureMoved=false,press=null;
@@ -68,7 +68,7 @@ $('partToggle').onclick=()=>togglePart($('partSelect').value);
 $('closeParts').onclick=()=>{opened.clear();$('swing').value=0;$('wcSwing').value=0;refresh()};
 stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(Math.exp(-e.deltaY*.001))},{passive:false});
 stage.addEventListener('keydown',e=>{const keys={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,20],ArrowDown:[0,-20]};if(keys[e.key]){e.preventDefault();rotate(...keys[e.key])}else if(['+','=','-'].includes(e.key)){e.preventDefault();setZoom(e.key==='-'?1/1.15:1.15)}});
-$('view').onchange=setView;for(const id of ['eyeHeight','exitStep'])$(id).addEventListener('input',()=>{$(id+'V').value=$(id).value+' mm';render()});
+$('view').onchange=setView;for(const id of ['eyeHeight','exitStep'])$(id).addEventListener('input',()=>{const v=+$(id).value;$(id+'V').value=id==='eyeHeight'?v+' mm':v<0?(-v)+' mm inside WC':v===0?'At threshold':v+' mm into hall';render()});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{$('view').value=b.dataset.view;setView()}));
 $('reset').onclick=()=>{$('view').value='persp';setView()};
 $('zoomIn').onclick=()=>setZoom(1.15);$('zoomOut').onclick=()=>setZoom(1/1.15);
@@ -79,7 +79,7 @@ window.addEventListener('load',()=>{
  if(typeof window.Collapse==='function'||window.FlowbiteInstances?.getInstance?.('Collapse','roomFields'))return;
  $('roomToggle').addEventListener('click',()=>{const open=$('roomToggle').getAttribute('aria-expanded')==='true';$('roomToggle').setAttribute('aria-expanded',String(!open));$('roomFields').classList.toggle('hidden',open)});
 },{once:true});
-for(const id of ['stairs','room','ceiling','cutaway','fullPlan','stairOnly','corridor','doorWidth','gap','swing','wc','stairWidth','doorDirection','projection','wcWidth','wcSwing','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(state.active==='E'||state.active==='F')radii[state.active]=+$('radius').value;refresh();updateSidebar()});initSidebar();new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
+for(const id of ['stairs','room','groundFloor','ceiling','cutaway','fullPlan','stairOnly','corridor','doorWidth','gap','swing','wc','stairWidth','doorDirection','projection','wcWidth','wcSwing','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(state.active==='E'||state.active==='F')radii[state.active]=+$('radius').value;refresh();updateSidebar()});initSidebar();new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
 
 $('lightingMode').addEventListener('change',()=>{$('giSettings').classList.toggle('hidden',$('lightingMode').value!=='gi');state.three?.setLighting($('lightingMode').value)});
 $('giQuality').addEventListener('change',()=>state.three?.restartGI());

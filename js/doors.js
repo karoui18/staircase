@@ -30,12 +30,13 @@ function wcOpening(right,opp,requested,width){
  const w=Math.min(width,opp-.20),c=Math.max(.10+w/2,Math.min(opp+.12-w/2,requested));
  return {right,lo:c-w/2,hi:c+w/2,width:w,centre:c};
 }
-function addWC(right,opp,top,showGuides){
+function addWC(right,opp,top,showGuides,bounds=null){
  const w=wcOpening(right,opp,val('wc'),val('wcWidth')),h=2.04,ceil=architecture.ceilingY;
  const hinge=$('wcHinge').value,into=$('wcDirection').value==='room',theta=+$('wcSwing').value*Math.PI/180;
  // Wall spans along Z. Jambs and lintel bound a real opening.
- box(right,0,-.12,.10,ceil,w.lo+.12,'wall');
- box(right,0,w.hi,.10,ceil,opp+.18-w.hi,'wall');
+ const start=bounds?.start??-.12,end=bounds?.end??(opp+.18);
+ box(right,0,start,.10,ceil,w.lo-start,'wall');
+ box(right,0,w.hi,.10,ceil,end-w.hi,'wall');
  box(right,h,w.lo,.10,ceil-h,w.width,'wall');
  box(right-.035,0,w.lo-.038,.17,h+.038,.038,'frame');
  box(right-.035,0,w.hi,.17,h+.038,.038,'frame');
