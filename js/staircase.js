@@ -24,34 +24,63 @@ function stairPlan(sd,projection=stairSpec.entryProjection){
  }
  return out;
 }
+// Keep the plan and all step levels unchanged. Recess just the concealed
+// timber joints by 1.5 mm so tread/riser faces cannot coincide with the
+// visible outer faces of the stringers or the entry fascia.
+const stairJoint=.0015;
+function clipStairEdge(poly,axis,edge,keepGreater){
+ const out=[],inside=p=>keepGreater?p[axis]>=edge-1e-10:p[axis]<=edge+1e-10;
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length],ia=inside(a),ib=inside(b);
+  if(ia)out.push(a);
+  if(ia!==ib){const t=(edge-a[axis])/(b[axis]-a[axis]);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}
+ }
+ return out;
+}
+function stairJoinFootprint(pts,t,sd){
+ const x0=stairSpec.start,e=stairJoint;
+ let p=clipStairEdge(pts,1,e,true);
+ if(t.kind==='straight')return clipStairEdge(p,1,sd-e,false);
+ p=clipStairEdge(p,0,x0-sd+e,true);
+ // The inner entry skirt lies on x0. Only its hidden tread edge is recessed.
+ return clipStairEdge(p,0,x0-e,false);
+}
 // Riser is a narrow vertical surface along the leading edge, not a solid block.
-function treadRiser(t,sp){
+function treadRiser(t,sp,sd){
  const [a,b]=t.edge,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
  const cx=t.pts.reduce((v,p)=>v+p[0],0)/t.pts.length,cz=t.pts.reduce((v,p)=>v+p[1],0)/t.pts.length;
  let nx=-dz/l*.022,nz=dx/l*.022;
  if((cx-a[0])*nx+(cz-a[1])*nz<0){nx=-nx;nz=-nz}
  // The full edge terminates at the stringer; all thickness lies towards the tread.
- prism([a,b,[b[0]+nx,b[1]+nz],[a[0]+nx,a[1]+nz]],t.y-sp.rise,t.y-sp.treadThickness,'stairRiser');
+ const strip=[a,b,[b[0]+nx,b[1]+nz],[a[0]+nx,a[1]+nz]];
+ // Trim the ends of the radial riser to the same concealed joint envelope.
+ prism(stairJoinFootprint(strip,t,sd),t.y-sp.rise,t.y-sp.treadThickness,'stairRiser');
 }
 function buildPhotoStair(sd,topView=false,projection=stairSpec.entryProjection,fullPlan=false){
  const sp=stairSpec,x0=sp.start,x1=stairEnd(),plan=stairPlan(sd,projection);
  const railBottom=x=>S(x)+sp.stringerHeight+sp.railHeight;
  for(const t of plan){
   if(topView&&t.kind==='straight'&&!fullPlan)continue;
-  if(!topView)treadRiser(t,sp);
-  prism(t.pts,t.y-sp.treadThickness,t.y,'stairTread');
+  if(!topView)treadRiser(t,sp,sd);
+  // Preserve the exact approved footprint in the technical plan view.
+  prism(topView?t.pts:stairJoinFootprint(t.pts,t,sd),t.y-sp.treadThickness,t.y,'stairTread');
  }
  if(topView)return;
  // Lower turn: timber outer stringer along the entry leg and rear return, using
  // the same outer winder boundary stations as the tread plan.
  const outerX=x0-sd,breakZ=sd-sd*Math.tan(Math.PI/6),breakX=x0-sd*Math.tan(Math.PI/6);
- const outerProfile=[[0,.415],[breakZ,.355],[sd,.200],[sd+projection,.200]];
+ // Only the short entry-end segment changes: its underside now descends
+ // diagonally from 200 mm to the floor at the nose of the first step.
+ const outerProfile=[[0,.415],[breakZ,.355],[sd,.200],[sd+projection,0]];
  for(let i=0;i<outerProfile.length-1;i++){
   const [a,ha]=outerProfile[i],[b,hb]=outerProfile[i+1];
   const base=(x,z)=>ha+(hb-ha)*(z-a)/(b-a);
   prism(rect(outerX,.04,a,b-a),base,(x,z)=>base(x,z)+.275,'stairStringer');
  }
- const backProfile=[[outerX,.415],[breakX,.475],[x0,S(x0)]];
+ // Butt the return board against the outer skirt instead of superimposing
+ // two boards on the same exposed corner plane.
+ const backStart=outerX+.04;
+ const backProfile=[[backStart,.415+(.475-.415)*(backStart-outerX)/(breakX-outerX)],[breakX,.475],[x0,S(x0)]];
  for(let i=0;i<backProfile.length-1;i++){
   const [a,ha]=backProfile[i],[b,hb]=backProfile[i+1];
   const base=x=>ha+(hb-ha)*(x-a)/(b-a);
