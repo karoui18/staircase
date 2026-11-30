@@ -37,3 +37,7 @@ The sidebar contains six keyboard-accessible design buttons with geometry-derive
 - F: hybrid drawers, optional niche and rounded column.
 
 Measured underside reference (mm): x = 0 / 500 / 1000 / 1500 / 2000; heights = 657 / 1011 / 1366 / 1728 / 2075. The staircase underside interpolates these points, with the furniture centred in the 2000 mm opening. The conflicting raw depth readings of 845–870 mm are exposed as an adjustable stair-width control. The original stair photos were not recovered. Tread count, finish, thickness, stair structure and door/WC geometry are provisional; this is not a fabrication or collision-certified model. Rounded columns are exterior visualization solids; internal fittings and opening hardware are not modeled.
+
+## Flooring
+
+Honey-coloured oak Hungarian-point (point de Hongrie) parquet, with 45-degree mitred chevrons pointing in world +X (left to right along the cabinet). The WebGL canvas texture and projected SVG fallback share the same procedural board layout. Nominal plank width is approximately 99 mm perpendicular to its grain and diagonal run is approximately 396 mm; these and the colour palette are illustrative, pending a product reference or photo. The floor finish is independent of the cabinet material selector.
