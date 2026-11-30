@@ -7,7 +7,7 @@ export async function createRenderer(){
  const T=await import('three'),scene=new T.Scene();scene.background=new T.Color('#eae7e0');
  const camera=new T.PerspectiveCamera(36,1,.08,25),ortho=new T.OrthographicCamera(-1,1,1,-1,.08,25);
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;
  const group=new T.Group();scene.add(group);
  const draw3=()=>drawCamera({renderer,scene,camera,ortho});
  const lighting=createLighting(T,renderer,scene,draw3,$('lightingStatus'));

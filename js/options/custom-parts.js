@@ -28,8 +28,9 @@ function openShelves(x,w,d,lo,hi,levels){
  const top=fn(hi),t=.018;
  if(Math.min(top(x),top(x+w))<lo+t)return;
  prism(rect(x,w,0,t),lo,hi,'wood');
- prism(rect(x,t,0,d),lo,hi,'wood');prism(rect(x+w-t,t,0,d),lo,hi,'wood');
- prism(rect(x,w,0,d),a=>Math.max(lo,top(a)-t),hi,'wood');
+ prism(rect(x,t,t,d-t),lo,hi,'wood');prism(rect(x+w-t,t,t,d-t),lo,hi,'wood');
+ // Top fits between side/back panels instead of overlapping their outer faces.
+ prism(rect(x+t,w-2*t,t,d-t),a=>Math.max(lo,top(a)-t),hi,'wood');
  for(let i=0;i<levels;i++){const y=lo+i*(Math.min(top(x),top(x+w))-lo)/levels;box(x+t,y,t,w-2*t,t,d-t,'wood')}
 }
 function drawers(x,w,d,lo,hi,count){
@@ -86,24 +87,32 @@ function roundedColumn(x,r){
  // Full carcass with the original footprint and sloping top.
  prism(outline,0,t,'wood');
  prism(outline,a=>top(a)-t,top,'wood');
- prism(rect(x,t,0,front),t,a=>top(a)-t,'wood');
+ prism(rect(x,t,t,front-2*t-.001),t,a=>top(a)-t,'wood');
  prism(rect(x,right-x,0,t),t,a=>top(a)-t,'wood');
  if(front-r>t)prism(rect(right-t,t,t,front-r-t),t,a=>top(a)-t,'wood');
  const flat=H(x),shelfY=flat*.78;
- prism(outline,shelfY,shelfY+t,'wood');
- prism(outline,.21,.21+t,'wood');
+ // Inset the shelves from all carcass faces, including the curved front.
+ const inset=t+.001,rr=Math.max(0,r-inset),cx=right-r,cz=front-r;
+ let inner=[[x+inset,inset],[right-inset,inset]];
+ if(rr>0){for(let i=0;i<=36;i++){const a=i*Math.PI/72;inner.push([cx+rr*Math.cos(a),cz+rr*Math.sin(a)])}}else inner.push([right-inset,front-inset]);
+ inner.push([x+inset,front-inset]);
+ function clipLeft(poly,min){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ia=a[0]>=min,ib=b[0]>=min;if(ia)out.push(a);if(ia!==ib){const f=(min-a[0])/(b[0]-a[0]);out.push([min,a[1]+f*(b[1]-a[1])])}}return out}
+ const shelf=clipLeft(inner,x+inset);
+ prism(shelf,shelfY,shelfY+t,'wood');prism(shelf,.21,.21+t,'wood');
  const barDepth=Math.max(.15,(front-r)*.5);
  box(x+.05,shelfY-.08,barDepth,right-x-.10,.025,.025,'metal');
  // Curved front is a single conceptual leaf, pivoted at the end of the arc.
  // The final opening hardware and collision clearance require maker validation.
  const px=right,pz=front-r,angle=isOpen(key)?-Math.PI*.40:0;
  pickable(key,()=>{
-  for(let i=0;i<curve.length-1;i++){
-   const a=curve[i],b=curve[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
-   if(l<1e-8)continue;
-   const nx=-dz/l*t,nz=dx/l*t;
-   movePrism([a,b,[b[0]+nx,b[1]+nz],[a[0]+nx,a[1]+nz]],t+.002,q=>H(q)-t-.002,'wood',px,pz,angle);
-  }
+  // One continuous curved leaf, rather than overlapping extruded strips.
+  // This removes seam-face z-fighting while retaining the outer envelope.
+  const inside=curve.map(([a,b],i)=>{
+   if(r>0&&i<=36){const f=Math.max(.001,r-t)/r;return [right-r+(a-(right-r))*f,front-r+(b-(front-r))*f]}
+   return [a,front-t];
+  });
+  const doorPolygon=[...curve,...inside.reverse()];
+  movePrism(doorPolygon,t+.002,q=>H(q)-t-.002,'wood',px,pz,angle);
   const hx=x+.035,hz=hx<=right-r?front:front-r+Math.sqrt(Math.max(0,r*r-(hx-(right-r))**2));
   movePrism(rect(hx,.014,hz,.014),.83,1.04,'dark',px,pz,angle);
  });

@@ -10,7 +10,7 @@ export async function daylight(T,renderer){
  sky.scale.setScalar(100);
  const direction=new T.Vector3(-.55,.65,.52).normalize(),u=sky.material.uniforms;
  u.turbidity.value=3.0;u.rayleigh.value=2.0;u.mieCoefficient.value=.005;u.mieDirectionalG.value=.8;u.sunPosition.value.copy(direction);
- envScene.add(sky);const pmrem=new T.PMREMGenerator(renderer);const env=pmrem.fromScene(envScene,.06,.1,200);
+ envScene.add(sky);const pmrem=new T.PMREMGenerator(renderer);const env=pmrem.fromScene(envScene,0,.1,200,{size:128});
  sky.geometry.dispose();sky.material.dispose();pmrem.dispose();
  const sun=new T.DirectionalLight(0xfff3df,1.2);sun.position.copy(direction.clone().multiplyScalar(9));sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.1,far:20});sun.shadow.normalBias=.007;sun.shadow.bias=-.00015;sun.shadow.radius=3;group.add(sun);
  group.add(new T.HemisphereLight(0xe6eefc,0xc7b19a,.40));
@@ -23,5 +23,5 @@ export async function daylight(T,renderer){
   opening.position.set(1.15,2.43,val('stairWidth')*.5);opening.rotation.set(-Math.PI/2,0,0);opening.intensity=room&&$('stairs').checked?1.5:0;
  }
  update();
- return {group,environment:env.texture,exposure:.96,update,dispose(){env.dispose()}};
+ return {group,environment:env.texture,exposure:.96,update,dispose(){sun.shadow.dispose();env.dispose()}};
 }
