@@ -29,7 +29,7 @@
 </main>
 <aside class="inspector" aria-labelledby="settingsHeading"><div class="panel-heading"><h2 id="settingsHeading">Configure</h2><span>Live preview</span></div>
 <section class="inspect-group"><h3>Furniture</h3><div class="field"><label for="finish" class="text-sm font-medium text-heading"><span class="material-label"><span id="materialDot" class="material-dot"></span>Finish</span></label><select id="finish" class="block w-full text-sm text-heading border border-default rounded-base bg-neutral-primary-soft"><option value="oak">Oak + greige</option><option value="walnut">Walnut</option><option value="white">White + oak</option></select></div><div class="field"><label for="radius" class="text-sm font-medium text-heading">Corner radius<output id="radiusV" for="radius"></output></label><input id="radius" type="range" min="0" max="550" step="25" value="300" class="w-full cursor-pointer rounded-full"></div><div class="switch-list"><label class="switch-row inline-flex items-center cursor-pointer" for="niche"><span>Open niche<small>Option F only</small></span><input id="niche" type="checkbox" class="switch" role="switch" checked></label></div></section>
-<section class="inspect-group"><h3>Scene</h3><div class="switch-list"><label class="switch-row inline-flex items-center cursor-pointer" for="stairs"><span>Staircase<small>Show the stair flight</small></span><input id="stairs" type="checkbox" class="switch" role="switch" checked></label><label class="switch-row inline-flex items-center cursor-pointer" for="room"><span>Room context<small>Bedroom door and perpendicular WC door</small></span><input id="room" type="checkbox" class="switch" role="switch" checked></label><label class="switch-row inline-flex items-center cursor-pointer" for="ceiling"><span>Ceiling &amp; opening<small>Hide for upper-flight inspection</small></span><input id="ceiling" type="checkbox" class="switch" role="switch" checked></label><label class="switch-row inline-flex items-center cursor-pointer" for="cutaway"><span>Door swing guides<small>Show both opening arcs</small></span><input id="cutaway" type="checkbox" class="switch" role="switch"></label><label class="switch-row inline-flex items-center cursor-pointer" for="fullPlan"><span>Full stair plan<small>Show all 14 treads in top view</small></span><input id="fullPlan" type="checkbox" class="switch" role="switch"></label></div></section>
+<section class="inspect-group"><h3>Scene</h3><div class="switch-list"><label class="switch-row inline-flex items-center cursor-pointer" for="stairs"><span>Staircase<small>Show the stair flight</small></span><input id="stairs" type="checkbox" class="switch" role="switch" checked></label><label class="switch-row inline-flex items-center cursor-pointer" for="room"><span>Room context<small>Bedroom door and perpendicular WC door</small></span><input id="room" type="checkbox" class="switch" role="switch" checked></label><label class="switch-row inline-flex items-center cursor-pointer" for="ceiling"><span>Ceiling &amp; opening<small>Hide for upper-flight inspection</small></span><input id="ceiling" type="checkbox" class="switch" role="switch" checked></label><label class="switch-row inline-flex items-center cursor-pointer" for="cutaway"><span>Door swing guides<small>Show both opening arcs</small></span><input id="cutaway" type="checkbox" class="switch" role="switch"></label><label class="switch-row inline-flex items-center cursor-pointer" for="fullPlan"><span>Full stair plan<small>Show all 14 treads in top view</small></span><input id="fullPlan" type="checkbox" class="switch" role="switch"></label><label class="switch-row" for="stairOnly"><span>Inspect staircase<small>Isolate stair geometry and landing</small></span><input id="stairOnly" type="checkbox" class="switch" role="switch"></label></div></section>
 <section class="inspect-group room-group"><button id="roomToggle" type="button" class="room-toggle" data-collapse-toggle="roomFields" aria-controls="roomFields" aria-expanded="true">Room dimensions <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div id="roomFields"><div class="room-fields-grid"><div class="field"><label for="stairWidth" class="text-sm font-medium text-heading">Stair width<output id="stairWidthV" for="stairWidth"></output></label><input id="stairWidth" type="range" min="845" max="870" step="5" value="860" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="projection">Entry projection P<output id="projectionV" for="projection"></output></label><input id="projection" type="range" min="150" max="550" step="10" value="250" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="corridor" class="text-sm font-medium text-heading">Clear corridor<output id="corridorV" for="corridor"></output></label><input id="corridor" type="range" min="600" max="1600" step="25" value="1000" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="doorWidth" class="text-sm font-medium text-heading">Door width<output id="doorWidthV" for="doorWidth"></output></label><input id="doorWidth" type="range" min="700" max="1000" step="10" value="830" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="gap" class="text-sm font-medium text-heading">Gap to door<output id="gapV" for="gap"></output></label><input id="gap" type="range" min="30" max="450" step="10" value="130" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="swing" class="text-sm font-medium text-heading">Door opening<output id="swingV" for="swing"></output></label><input id="swing" type="range" min="0" max="90" step="5" value="0" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="doorDirection">Right-hinged door swings</label><select id="doorDirection"><option value="room" selected>Into adjoining room</option><option value="hall">Into hallway</option></select></div><div class="field"><label for="wc" class="text-sm font-medium text-heading">WC centre along side wall<output id="wcV" for="wc"></output></label><input id="wc" type="range" min="450" max="2000" step="25" value="550" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="wcWidth">WC door width<output id="wcWidthV" for="wcWidth"></output></label><input id="wcWidth" type="range" min="650" max="900" step="10" value="830" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="wcSwing">WC door opening<output id="wcSwingV" for="wcSwing"></output></label><input id="wcSwing" type="range" min="0" max="90" step="5" value="0" class="w-full cursor-pointer rounded-full"></div><div class="field"><label for="wcHinge">WC hinge</label><select id="wcHinge"><option value="far" selected>Hallway end</option><option value="near">Bedroom end</option></select></div><div class="field"><label for="wcDirection">WC door swings</label><select id="wcDirection"><option value="room" selected>Into WC</option><option value="hall">Into hallway</option></select></div></div></div></section></aside>
 </div><footer class="footer">Design study · <a href="https://github.com/karoui18/staircase">Source repository</a></footer></div>
 <script defer src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
@@ -51,7 +51,7 @@ const radii={E:400,F:300};
 const rect=(x,w,z,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
 const val=id=>Number($(id).value)/1000;
 const fn=a=>typeof a==='function'?a:()=>a;
-let objects=[], marks=[], az=-.18,el=.015,zoom=1,three=null;
+let objects=[], marks=[], az=-.48,el=.10,zoom=1,three=null;
 const colors={wood:'#c4a47b',paint:'#a7a49c',dark:'#514b43',stair:'#d3c7b5',tread:'#a98d69',stairStringer:'#cdb18c',stairTread:'#c3a17c',stairRiser:'#c1a17f',stairPost:'#c9ae8a',stairRail:'#cdb18c',ceiling:'#f5f4f0',slabEdge:'#e8e5de',landing:'#c4a582',wall:'#f1efea',door:'#f4f1ea',doorPanel:'#e6e2d9',frame:'#e9e5dc',skirting:'#f4f2ed',metal:'#aaa9a1',floor:'#c69958',wc:'#7295a0',plant:'#809568',pot:'#b2a38e',line:'#807768',fabric:'#929e86'};
 function prism(pts,lo,hi,mat){objects.push({pts,lo:fn(lo),hi:fn(hi),mat})}
 function box(x,y,z,w,h,d,m){if(w>0&&h>0&&d>0)prism(rect(x,w,z,d),y,y+h,m)}
@@ -126,7 +126,7 @@ const architecture={ceilingY:2.44,upperFloorY:2.70};
 // Same coordinated tread plan as staircase_geometry_study.json (millimetres converted
 // to metres and translated by -15 mm to retain the centred cabinet envelope).
 // Dimensions in this study are illustrative except the prior measured underside.
-const stairSpec={start:-.015,stepCount:10,rise:.180,going:.254,entryProjection:.250,stringerHeight:.275,stringerThickness:.045,treadThickness:.032,railHeight:.74,baluster:.028,spacing:.155};
+const stairSpec={start:-.015,stepCount:10,rise:.180,going:.254,entryProjection:.250,stringerHeight:.275,stringerThickness:.042,treadThickness:.032,railHeight:.743,baluster:.024,spacing:.145};
 const stairEnd=()=>stairSpec.start+stairSpec.stepCount*stairSpec.going;
 const stairMaterials=['stairStringer','stairTread','stairRiser','stairPost','stairRail'];
 function stairPlan(sd,projection=stairSpec.entryProjection){
@@ -164,18 +164,18 @@ function buildPhotoStair(sd,topView=false,projection=stairSpec.entryProjection,f
  if(topView)return;
  // Lower turn: timber outer stringer along the entry leg and rear return, using
  // the same outer winder boundary stations as the tread plan.
- const outerX=x0-sd,breakZ=sd-sd*Math.tan(Math.PI/6),breakX=x0-sd/Math.tan(Math.PI/3);
- const outerProfile=[[0,.56],[breakZ,.38],[sd,.20],[sd+projection,.02]];
+ const outerX=x0-sd,breakZ=sd-sd*Math.tan(Math.PI/6),breakX=x0-sd*Math.tan(Math.PI/6);
+ const outerProfile=[[0,.415],[breakZ,.355],[sd,.200],[sd+projection,.200]];
  for(let i=0;i<outerProfile.length-1;i++){
   const [a,ha]=outerProfile[i],[b,hb]=outerProfile[i+1];
   const base=(x,z)=>ha+(hb-ha)*(z-a)/(b-a);
-  prism(rect(outerX,.04,a,b-a),base,(x,z)=>base(x,z)+.23,'stairStringer');
+  prism(rect(outerX,.04,a,b-a),base,(x,z)=>base(x,z)+.275,'stairStringer');
  }
- const backProfile=[[outerX,.54],[breakX,.62],[x0,S(x0)]];
+ const backProfile=[[outerX,.415],[breakX,.475],[x0,S(x0)]];
  for(let i=0;i<backProfile.length-1;i++){
   const [a,ha]=backProfile[i],[b,hb]=backProfile[i+1];
   const base=x=>ha+(hb-ha)*(x-a)/(b-a);
-  prism(rect(a,b-a,0,.045),base,x=>base(x)+.24,'stairStringer');
+  prism(rect(a,b-a,0,.045),base,x=>base(x)+.275,'stairStringer');
  }
  // Main flight stringers follow measured underside, not the stair-step silhouette.
  const knots=[x0,.485,.985,1.485,1.985,x1-.254,x1];
@@ -198,11 +198,13 @@ function buildPhotoStair(sd,topView=false,projection=stairSpec.entryProjection,f
  box(x1,architecture.upperFloorY,sd-.077,.076,railBottom(x1)+.08-architecture.upperFloorY,.076,'stairPost');
  // Entry newel projects forward in Z, not leftwards in X. Rail and spindle
  // heights follow that perpendicular leg and meet the corner newel.
- const entryZ=sd+projection-.075,cornerZ=sd-.042,lowY=sp.rise+.86,highY=sp.rise*3+.86;
- box(postX,0,entryZ,.078,lowY+.07,.075,'stairPost');
+ const entryZ=sd+projection-.078,cornerZ=sd,lowY=1.00,highY=1.25;
+ box(postX,0,entryZ,.078,1.065,.078,'stairPost');
+ const fascia=(x,z)=>Math.max(0,.365-(z-cornerZ)*(.365-.205)/(entryZ-cornerZ));
+ prism(rect(postX+.036,.042,cornerZ,entryZ-cornerZ),0,fascia,'stairStringer');
  const rail=(x,z)=>highY+(lowY-highY)*(z-cornerZ)/(entryZ-cornerZ);
- prism(rect(postX+.01,.058,cornerZ,entryZ-cornerZ),rail,(x,z)=>rail(x,z)+.055,'stairRail');
- for(let z=sd+.075;z<entryZ-.025;z+=.10)box(postX+.025,sp.rise,.0+z,.028,rail(0,z)-sp.rise,.028,'stairPost');
+ prism(rect(postX+.01,.058,cornerZ,entryZ-cornerZ),rail,(x,z)=>rail(x,z)+.05,'stairRail');
+ for(const f of [.35,.67]){const z=cornerZ+(entryZ-cornerZ)*f;prism(rect(postX+.045,.026,z-.013,.026),fascia,rail,'stairPost');}
 }
 // Display section: with the ceiling enabled, omit the portion of the stair
 // above the ceiling line, rather than exposing the upper-floor balustrade.
@@ -308,13 +310,14 @@ function addWC(right,opp,top,showGuides){
 function build(){objects=[];marks=[];const r=val('radius'),corr=val('corridor'),gap=val('gap'),dw=val('doorWidth'),theta=+ $('swing').value*Math.PI/180,wc=val('wc'),opp=.82+corr,dx=1.97+gap,dr=dx+dw;
 for(const id of ['radius','corridor','doorWidth','gap','wc','stairWidth','projection','wcWidth'])$(id+'V').value=$(id).value+' mm';$('swingV').value=$('swing').value+'°';
 const f=$('finish').value;colors.wood=f==='walnut'?'#846043':'#c9b492';colors.paint=f==='white'?'#eeeae1':f==='walnut'?'#75685c':'#a7a49c';
-buildFurniture(active,r,$('niche').checked);
+if(!$('stairOnly').checked)buildFurniture(active,r,$('niche').checked);
 if($('stairs').checked){
  const top=$('view').value==='top',sd=val('stairWidth');
- buildPhotoStair(sd,top,val('projection'),$('fullPlan').checked);
- if($('room').checked&&$('ceiling').checked&&!top)objects=objects.flatMap(o=>stairMaterials.includes(o.mat)?sectionStair(o,architecture.ceilingY):[o]);
+ buildPhotoStair(sd,top,val('projection'),$('fullPlan').checked||$('stairOnly').checked);
+ if(!$('stairOnly').checked&&$('room').checked&&$('ceiling').checked&&!top)objects=objects.flatMap(o=>stairMaterials.includes(o.mat)?sectionStair(o,architecture.ceilingY):[o]);
 }
 const left=$('stairs').checked?-val('stairWidth')-.15:-.2;
+if($('stairOnly').checked){if($('view').value!=='top')buildUpperStructure(left,stairEnd()+.35,val('stairWidth'),1.8,false);return;}
 if($('room').checked){
  const right=Math.max(dr+.25,stairEnd()+.35),intoRoom=$('doorDirection').value==='room';
  const top=$('view').value==='top',showCeiling=$('ceiling').checked&&!top;
@@ -323,7 +326,7 @@ if($('room').checked){
  box(left,-.032,-1.12,right+.10-left,.03,Math.max(opp+.18,val('stairWidth')+val('projection')+.12)+1.12,'floor');
  box(left,0,-.12,dx-left,architecture.ceilingY,.12,'wall');box(dr,0,-.12,right-dr,architecture.ceilingY,.12,'wall');box(dx,2.04,-.12,dw,architecture.ceilingY-2.04,.12,'wall');
  // Left return wall, matching the enclosure at the lower quarter-turn.
- if($('view').value!=='right')box(left-.10,0,-.12,.10,architecture.ceilingY,opp+.30,'wall');
+ if($('view').value!=='right'&&$('view').value!=='persp')box(left-.10,0,-.12,.10,architecture.ceilingY,opp+.30,'wall');
  addWC(right,opp,top,$('cutaway').checked);
  box(left,0,0,dx-left,.075,.016,'skirting');box(dr,0,0,.25,.075,.016,'skirting');
  box(dx-.038,0,-.12,.038,2.078,.17,'frame');box(dr,0,-.12,.038,2.078,.17,'frame');box(dx-.038,2.04,-.12,dw+.076,.038,.17,'frame');
@@ -337,7 +340,7 @@ if($('room').checked){
 }
 function cameraBasis(){const ce=Math.cos(el),se=Math.sin(el),ca=Math.cos(az),sa=Math.sin(az);return {right:[ca,0,-sa],up:[-sa*se,ce,-ca*se],view:[sa*ce,se,ca*ce]}}
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),sub=(a,b)=>a.map((v,i)=>v-b[i]);
-function target(){const stair=$('stairs').checked&&$('view').value!=='top',section=$('room').checked&&$('ceiling').checked;return $('room').checked?[stair?1.08:1.52,stair?(section?1.22:1.82):1.00,.55]:[stair?.83:.985,stair?1.82:.98,.41]}
+function target(){if($('stairOnly').checked)return [.82,$('view').value==='top'?0:1.75,.48];const stair=$('stairs').checked&&$('view').value!=='top',section=$('room').checked&&$('ceiling').checked;return $('room').checked?[stair?1.08:1.52,stair?(section?1.22:1.82):1.00,.55]:[stair?.83:.985,stair?1.82:.98,.41]}
 function faces(o){const bottom=o.pts.map(([x,z])=>[x,o.lo(x,z),z]),top=o.pts.map(([x,z])=>[x,o.hi(x,z),z]);return [{v:top,k:1.13},{v:bottom,k:.7},...o.pts.map((_,i)=>({v:[bottom[i],bottom[(i+1)%bottom.length],top[(i+1)%top.length],top[i]],k:.84+.16*Math.abs((top[(i+1)%top.length][0]-top[i][0])/(Math.hypot(top[(i+1)%top.length][0]-top[i][0],top[(i+1)%top.length][2]-top[i][2])||1))}))]}
 function shade(hex,k){return '#'+[1,3,5].map(i=>Math.round(Math.min(255,parseInt(hex.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('')}
 // Hungarian-point parquet, with real board polygons and world-space grain.
@@ -449,7 +452,7 @@ function initSidebar(){
 }
 function render(){if(three)three.draw();else svgRender()}
 function refresh(){build();if(three)three.rebuild();render()}
-function setView(){let v=$('view').value;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));[az,el]=v==='top'?[0,Math.PI/2-.001]:v==='front'?[0,.03]:v==='right'?[-.55,.12]:[-.18,.015];zoom=1;refresh()}
+function setView(){let v=$('view').value;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));[az,el]=v==='top'?[0,Math.PI/2-.001]:v==='front'?[0,.03]:v==='right'?[-1.05,.20]:[-.48,.10];zoom=1;refresh()}
 const setZoom=factor=>{zoom=Math.max(.55,Math.min(2.5,zoom*factor));render();};
 const rotate=(dx,dy)=>{az=Math.max(-1.35,Math.min(1.35,az-dx*.009));el=Math.max(.02,Math.min(Math.PI/2-.001,el+dy*.009));render();};
 const pointers=new Map();
@@ -474,7 +477,7 @@ window.addEventListener('load',()=>{
  if(typeof window.Collapse==='function'||window.FlowbiteInstances?.getInstance?.('Collapse','roomFields'))return;
  $('roomToggle').addEventListener('click',()=>{const open=$('roomToggle').getAttribute('aria-expanded')==='true';$('roomToggle').setAttribute('aria-expanded',String(!open));$('roomFields').classList.toggle('hidden',open)});
 },{once:true});
-for(const id of ['stairs','room','ceiling','cutaway','fullPlan','corridor','doorWidth','gap','swing','wc','stairWidth','doorDirection','projection','wcWidth','wcSwing','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(active==='E'||active==='F')radii[active]=+$('radius').value;refresh();updateSidebar()});initSidebar();new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
+for(const id of ['stairs','room','ceiling','cutaway','fullPlan','stairOnly','corridor','doorWidth','gap','swing','wc','stairWidth','doorDirection','projection','wcWidth','wcSwing','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(active==='E'||active==='F')radii[active]=+$('radius').value;refresh();updateSidebar()});initSidebar();new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
 try{const T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');const scene=new T.Scene();scene.background=new T.Color('#eae7e0');const camera=new T.PerspectiveCamera(36,1,.05,50),ortho=new T.OrthographicCamera(-1,1,1,-1,.05,50);const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;scene.add(new T.HemisphereLight(0xfffaf4,0xc3b9ab,2.65));const sun=new T.DirectionalLight(0xfff8ee,1.05);sun.position.set(-2.2,4.0,5.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.1,far:16});sun.shadow.normalBias=.018;sun.shadow.bias=-.0002;sun.shadow.radius=4;scene.add(sun);const fill=new T.DirectionalLight(0xf1f4ff,.65);fill.position.set(3,2.5,4);scene.add(fill);const group=new T.Group();scene.add(group);
 const c=document.createElement('canvas');c.width=256;c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#f9f1e5';ctx.fillRect(0,0,256,512);let seed=12345;const rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<600;i++){let x=rnd()*256;ctx.strokeStyle=`rgba(92,54,22,${rnd()*.035})`;ctx.lineWidth=.35+rnd()*.85;ctx.beginPath();ctx.moveTo(x,0);for(let y=16;y<=512;y+=16)ctx.lineTo(x+2*Math.sin(y*.025+i)+Math.sin(y*.06+i),y);ctx.stroke()}const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
 const floorTex=new T.CanvasTexture(parquetGrainCanvas());floorTex.colorSpace=T.SRGBColorSpace;floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
@@ -515,7 +518,7 @@ if(stairMaterials.includes(o.mat)){
  uv.needsUpdate=true;
 }
 g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=!['floor','ceiling','wall','slabEdge','doorPanel','metal','frame','skirting','wc'].includes(o.mat);m.receiveShadow=!['door','doorPanel','metal','frame','ceiling','slabEdge'].includes(o.mat);group.add(m);if(o.mat==='floor')addParquet(o)}}
-function draw3(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const isOrth=$('view').value!=='persp',cam=isOrth?ortho:camera,t=target(),d=($('stairs').checked&&$('view').value!=='top'?($('room').checked&&$('ceiling').checked?6.25:8.3):($('room').checked?6.3:4.7))*Math.max(1,.95*h/w)/zoom;cam.position.set(t[0]+d*Math.cos(el)*Math.sin(az),t[1]+d*Math.sin(el),t[2]+d*Math.cos(el)*Math.cos(az));cam.lookAt(...t);if(isOrth){let span=Math.max($('stairs').checked&&$('view').value!=='top'&&!($('room').checked&&$('ceiling').checked)?4.3:3.1,($('stairs').checked?5.3:4.2)*h/w)/zoom;cam.left=-span*w/h/2;cam.right=span*w/h/2;cam.top=span/2;cam.bottom=-span/2}else cam.aspect=w/h;cam.updateProjectionMatrix();renderer.render(scene,cam)}
+function draw3(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const isOrth=$('view').value!=='persp',cam=isOrth?ortho:camera,t=target(),d=($('stairs').checked&&$('view').value!=='top'?($('room').checked&&$('ceiling').checked&&!$('stairOnly').checked?6.65:8.3):($('room').checked?6.3:4.7))*Math.max(1,.95*h/w)/zoom;cam.position.set(t[0]+d*Math.cos(el)*Math.sin(az),t[1]+d*Math.sin(el),t[2]+d*Math.cos(el)*Math.cos(az));cam.lookAt(...t);if(isOrth){let span=Math.max($('stairOnly').checked?4.2:0,$('stairs').checked&&$('view').value!=='top'&&!($('room').checked&&$('ceiling').checked)?4.3:3.1,($('stairs').checked?5.3:4.2)*h/w)/zoom;cam.left=-span*w/h/2;cam.right=span*w/h/2;cam.top=span/2;cam.bottom=-span/2}else cam.aspect=w/h;cam.updateProjectionMatrix();renderer.render(scene,cam)}
 rebuild3();draw3();stage.replaceChildren(renderer.domElement);three={draw:draw3,rebuild:rebuild3};draw3();status.textContent='Live 3D · Physically based materials';
 }catch(e){status.textContent='Vector preview · WebGL unavailable';console.warn(e)}
 </script></body></html>
