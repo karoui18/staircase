@@ -6,7 +6,7 @@
 *{box-sizing:border-box}html{font-size:14px}body{margin:0;color:var(--ink);background:var(--paper);font:400 14px/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled,input:disabled{cursor:not-allowed;opacity:.46}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,#stage:focus-visible{outline:2px solid #6b826c;outline-offset:3px}button{transition:background .16s ease,border-color .16s ease,transform .16s ease}button:active:not(:disabled){transform:translateY(1px)}.hidden{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .shell{max-width:1800px;margin:auto;padding:0 28px 20px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:23px 0 20px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:13px;min-width:0}.brand-mark{width:44px;height:44px;display:grid;place-items:center;flex:none;border:1px solid #ccd4c8;border-radius:12px;background:var(--accent);color:white}.brand-mark svg{width:25px;height:25px}.brand h1{font-size:clamp(20px,2.1vw,28px);line-height:1.15;letter-spacing:-.045em;font-weight:650;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}.header-meta{display:flex;align-items:center;gap:18px;font-size:12px;white-space:nowrap}.header-meta strong{font-size:13px;font-weight:600;display:block;font-variant-numeric:tabular-nums}.header-meta span{color:var(--muted)}.quiet-btn{border:1px solid var(--line);border-radius:8px;min-height:38px;padding:7px 12px;color:var(--ink);background:var(--panel);font-weight:550;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.quiet-btn:hover{background:#eeeee7;border-color:#bbc6b8}.quiet-btn svg{width:17px;height:17px;flex:none}
 .workspace{display:grid;grid-template-columns:224px minmax(0,1fr) 278px;gap:18px;align-items:start;padding-top:20px}.sidebar,.inspector{min-width:0}.panel-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 0 14px}.panel-heading h2{margin:0;font-size:15px;letter-spacing:-.025em;font-weight:650}.panel-heading span{font-size:12px;color:var(--muted)}.option-list{display:flex;flex-direction:column;gap:6px}.option-card{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:9px;border:1px solid transparent;border-radius:10px;background:transparent;min-width:0;color:var(--ink)}.option-card:hover{background:#f0f1eb;border-color:#d1d9cb;transform:translateY(-1px)}.option-card[aria-pressed=true]{background:var(--accent-soft);border-color:#aab8a5}.snapshot{display:block;width:70px;height:70px;aspect-ratio:1;flex:none;border-radius:8px;overflow:hidden;background:#e7e2d7;border:1px solid #ded9cc}.snapshot svg{width:100%;height:100%;display:block;pointer-events:none;transition:transform .18s ease}.option-card:hover .snapshot svg{transform:scale(1.035)}.option-text{min-width:0;line-height:1.35;display:block}.option-text strong{display:block;font-size:13px;font-weight:620}.option-text small{display:block;font-size:11.5px;color:var(--muted);margin-top:5px}.option-index{font-variant-numeric:tabular-nums;color:#657560;font-size:11px;font-weight:650;display:block;margin-bottom:3px}
-.main{min-width:0;display:flex;flex-direction:column;gap:12px}.viewer-card{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}.viewer-head{padding:18px 18px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px}.selection-kicker{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase}.selection-kicker:before{content:"";width:6px;height:6px;background:var(--accent);border-radius:50%}#activeSummary{font-size:clamp(20px,2.2vw,28px);font-weight:650;line-height:1.15;letter-spacing:-.045em;margin:5px 0 0}#activeUse{margin:5px 0 0;color:var(--muted);font-size:12px}.view-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 12px;background:#fcfbf8}.view-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border:1px solid #e1e3db;background:#efefe9;border-radius:9px;min-width:0}.view-tab{color:#586158;background:transparent;white-space:nowrap;border:1px solid transparent;border-radius:6px;padding:7px 9px;min-height:36px;font-size:12px;font-weight:550}.view-tab:hover{background:#f7f8f3}.view-tab[aria-pressed=true]{background:var(--panel);border-color:#cdd5c8;color:var(--accent);box-shadow:0 1px 2px #172a1710}.view-tools{display:flex;gap:5px;align-items:center}.icon-btn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:20px;line-height:1}.icon-btn:hover{background:var(--accent-soft)}.icon-btn svg{width:18px;height:18px}.stage-wrap{position:relative;background:var(--ground);isolation:isolate}#stage{height:clamp(390px,calc(100dvh - 310px),790px);min-height:390px;position:relative;touch-action:none;overflow:hidden;background:#eae7e0;border-block:1px solid #dcd7cb}#stage canvas,#stage>svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#stage:active canvas,#stage:active>svg{cursor:grabbing}.scene-meta{position:absolute;pointer-events:none;left:12px;bottom:12px;max-width:calc(100% - 24px);background:#fcfbf2e8;border:1px solid #dfdbd0;border-radius:7px;padding:6px 9px;color:#565c50;font-size:11px;line-height:1.4}.viewer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;min-height:48px;color:var(--muted);font-size:11px}#status{min-width:0;overflow-wrap:anywhere;line-height:1.4}.floor-key{display:flex;align-items:center;gap:7px;flex:none;font-size:11px}.floor-sample{width:27px;height:27px;border-radius:5px;border:1px solid #a87b45;background:repeating-linear-gradient(45deg,#c99a59 0 5px,#ad7c46 5px 6px,#d2a569 6px 11px,#a67b45 11px 12px)}
+.main{min-width:0;display:flex;flex-direction:column;gap:12px}.viewer-card{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}.viewer-head{padding:18px 18px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px}.selection-kicker{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase}.selection-kicker:before{content:"";width:6px;height:6px;background:var(--accent);border-radius:50%}#activeSummary{font-size:clamp(20px,2.2vw,28px);font-weight:650;line-height:1.15;letter-spacing:-.045em;margin:5px 0 0}#activeUse{margin:5px 0 0;color:var(--muted);font-size:12px}.view-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 12px;background:#fcfbf8}.view-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border:1px solid #e1e3db;background:#efefe9;border-radius:9px;min-width:0}.view-tab{color:#586158;background:transparent;white-space:nowrap;border:1px solid transparent;border-radius:6px;padding:7px 9px;min-height:36px;font-size:12px;font-weight:550}.view-tab:hover{background:#f7f8f3}.view-tab[aria-pressed=true]{background:var(--panel);border-color:#cdd5c8;color:var(--accent);box-shadow:0 1px 2px #172a1710}.view-tools{display:flex;gap:5px;align-items:center}.icon-btn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:20px;line-height:1}.icon-btn:hover{background:var(--accent-soft)}.icon-btn svg{width:18px;height:18px}.stage-wrap{position:relative;background:var(--ground);isolation:isolate}#stage{height:clamp(390px,calc(100dvh - 310px),790px);min-height:390px;position:relative;touch-action:none;overflow:hidden;background:#eae7e0;border-block:1px solid #dcd7cb}#stage canvas,#stage>svg{display:block;width:100%;height:100%;touch-action:none;cursor:inherit}#stage:active canvas,#stage:active>svg{cursor:grabbing}.scene-meta{position:absolute;pointer-events:none;left:12px;bottom:12px;max-width:calc(100% - 24px);background:#fcfbf2e8;border:1px solid #dfdbd0;border-radius:7px;padding:6px 9px;color:#565c50;font-size:11px;line-height:1.4}.viewer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;min-height:48px;color:var(--muted);font-size:11px}#status{min-width:0;overflow-wrap:anywhere;line-height:1.4}.floor-key{display:flex;align-items:center;gap:7px;flex:none;font-size:11px}.floor-sample{width:27px;height:27px;border-radius:5px;border:1px solid #a87b45;background:repeating-linear-gradient(45deg,#c99a59 0 5px,#ad7c46 5px 6px,#d2a569 6px 11px,#a67b45 11px 12px)}
 .inspector{border-left:1px solid var(--line);padding-left:17px}.inspect-group{border-top:1px solid var(--line);padding:13px 0 15px}.inspect-group h3{margin:0 0 13px;font-size:13px;font-weight:650;letter-spacing:-.01em}.field{display:block;min-width:0;margin-bottom:15px}.field:last-child{margin-bottom:0}.field label,.field-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12px;font-weight:550;color:var(--ink);margin-bottom:6px}.field output{font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted);white-space:nowrap;font-weight:500}.field input[type=range]{display:block;width:100%;margin:0;height:24px;background:transparent;appearance:auto;accent-color:var(--accent);cursor:pointer}.field select{width:100%;height:40px;padding:7px 10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:13px}.material-label{display:flex;align-items:center;gap:8px}.material-dot{width:15px;height:15px;flex:none;border:1px solid #ad8b62;border-radius:4px;background:#c4a47b}.switch-list{display:flex;flex-direction:column;gap:9px}.switch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;cursor:pointer;font-size:13px}.switch-row span:first-child{min-width:0}.switch-row small{display:block;color:var(--muted);font-size:11px;margin-top:1px}.switch{appearance:none;flex:none;width:38px;height:22px;border:1px solid #bfc5bb;background:#d8dcd4;border-radius:20px;position:relative;transition:background .15s ease;margin:0}.switch:before{content:"";display:block;width:16px;height:16px;position:absolute;top:2px;left:2px;border-radius:50%;background:white;box-shadow:0 1px 2px #1f2c2533;transition:transform .15s ease}.switch:checked{background:var(--accent);border-color:var(--accent)}.switch:checked:before{transform:translateX(16px)}.switch:disabled{opacity:.42}.room-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:0;margin-bottom:0;border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:650;min-height:34px}.room-toggle svg{width:16px;height:16px;transition:transform .15s}.room-toggle[aria-expanded=true] svg{transform:rotate(180deg)}#roomFields{padding-top:10px}.reference{margin:0;border:1px solid var(--line);border-radius:9px;background:var(--panel);font-size:12px}.reference summary{cursor:pointer;min-height:40px;padding:11px 14px;font-weight:600;color:var(--ink)}.reference-body{border-top:1px solid var(--line);padding:12px 14px;color:var(--muted);line-height:1.6}.reference-body p{margin:0 0 8px}.reference-body p:last-child{margin:0}.footer{margin-top:15px;color:var(--muted);font-size:11px;text-align:right}.footer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 @media(min-width:1180px){.sidebar,.inspector{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:thin}}
 @media(max-width:1179px){.workspace{grid-template-columns:205px minmax(0,1fr);gap:16px}.inspector{grid-column:2;border-left:0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.inspector>.panel-heading{grid-column:1/-1}.inspector>.room-group{grid-column:1/-1}.room-fields-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px}#stage{height:clamp(410px,64dvh,700px)}.header-meta{gap:12px}}
@@ -23,9 +23,9 @@
 <div class="view-toolbar"><select id="view" hidden aria-label="Camera view"><option value="persp">Perspective</option><option value="front">Front</option><option value="top">Top / circulation</option><option value="right">Both doors</option></select>
 <div class="view-tabs inline-flex rounded-base" role="group" aria-label="Camera view"><button type="button" class="view-tab inline-flex items-center justify-center font-medium text-sm focus:ring-3 focus:ring-neutral-tertiary-soft" data-view="persp" aria-pressed="true">3D</button><button type="button" class="view-tab inline-flex items-center justify-center font-medium text-sm focus:ring-3 focus:ring-neutral-tertiary-soft" data-view="front" aria-pressed="false">Front</button><button type="button" class="view-tab inline-flex items-center justify-center font-medium text-sm focus:ring-3 focus:ring-neutral-tertiary-soft" data-view="top" aria-pressed="false">Top</button><button type="button" class="view-tab inline-flex items-center justify-center font-medium text-sm focus:ring-3 focus:ring-neutral-tertiary-soft" data-view="right" aria-pressed="false">Doors</button></div>
 <div class="view-tools" role="group" aria-label="Camera tools"><button type="button" id="zoomOut" class="icon-btn rounded-base" aria-label="Zoom out" title="Zoom out">−</button><button type="button" id="zoomIn" class="icon-btn rounded-base" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="reset" class="icon-btn rounded-base" aria-label="Reset camera" title="Reset camera"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7"/></svg></button></div></div>
-<div class="stage-wrap"><div id="stage" tabindex="0" role="region" aria-label="Interactive furniture model. Arrow keys rotate, plus and minus zoom."></div><div class="scene-meta">Drag to orbit · Scroll or pinch to zoom</div></div>
-<div class="viewer-foot"><div id="status" role="status">Preparing the model…</div><div class="floor-key"><span class="floor-sample" aria-hidden="true"></span><span>Honey oak · Point de Hongrie →</span></div></div></section>
-<details id="reference" class="reference"><summary>Measurements &amp; model assumptions</summary><div class="reference-body"><p><strong>Furniture:</strong> 1,970 × 820 mm; heights 635–2,030 mm. <strong>Measured stair opening:</strong> 2,000 mm wide; underside heights at x=0/500/1000/1500/2000 mm: 657/1011/1366/1728/2075 mm. Raw depth readings: 845–870 mm.</p><p>The real staircase photos guide the oak stringers, closed risers, lower quarter-turn, newel posts and slender vertical balusters. The measured underside remains unchanged; sketch legend dimensions are ignored. The coordinated plan uses one projecting entry tread (P = 250 mm, adjustable), three winders, ten straight treads, 180 mm rise and 254 mm going. These are illustrative estimates, as are rail dimensions, 2.44 m ceiling and 2.70 m upper floor level. The flight meets the upper landing; the ceiling has a stair opening. With ceiling enabled, the upper stair is sectioned at the ceiling line. Turn ceiling off to inspect the full flight. The adjacent white two-panel door is right-hinged, with selectable opening direction (default into adjoining room based on perspective sketches). The WC door is on the perpendicular right return wall, with a real frame and panelled leaf. Its offset, width, hinge and opening direction are adjustable estimates. Top view normally hides the main flight; Full stair plan shows all 14 treads. Door, passage and plank dimensions are indicative.</p><p>Honey-coloured oak, 45° Hungarian-point chevrons pointing left to right. The model is not a measured floor plan or a fabrication/collision-certified design.</p></div></details>
+<div class="stage-wrap"><div id="stage" tabindex="0" role="region" aria-label="Interactive furniture model. Tap doors and drawers to open; arrow keys rotate, plus and minus zoom."></div><div class="scene-meta">Tap doors / drawers · Drag to orbit · Pinch to zoom</div></div>
+<div class="viewer-foot"><div class="part-control" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%"><label for="partSelect" class="sr-only">Door or drawer</label><select id="partSelect" class="quiet-btn" style="max-width:100%;min-width:0;flex:1" aria-label="Select a door or drawer"></select><button id="partToggle" type="button" class="quiet-btn">Open</button><button id="closeParts" type="button" class="quiet-btn">Close all</button></div><div id="status" role="status">Preparing the model…</div><div class="floor-key"><span class="floor-sample" aria-hidden="true"></span><span>Honey oak · Point de Hongrie →</span></div></div></section>
+<details id="reference" class="reference"><summary>Measurements &amp; model assumptions</summary><div class="reference-body"><p><strong>Furniture:</strong> 1,970 × 820 mm; heights 635–2,030 mm. <strong>Measured stair opening:</strong> 2,000 mm wide; underside heights at x=0/500/1000/1500/2000 mm: 657/1011/1366/1728/2075 mm. Raw depth readings: 845–870 mm.</p><p>The real staircase photos guide the oak stringers, closed risers, lower quarter-turn, newel posts and slender vertical balusters. The measured underside remains unchanged; sketch legend dimensions are ignored. The coordinated plan uses one projecting entry tread (P = 250 mm, adjustable), three winders, ten straight treads, 180 mm rise and 254 mm going. These are illustrative estimates, as are rail dimensions, 2.44 m ceiling and 2.70 m upper floor level. The flight meets the upper landing; the ceiling has a stair opening. With ceiling enabled, the upper stair is sectioned at the ceiling line. Turn ceiling off to inspect the full flight. The adjacent white two-panel door is right-hinged, with selectable opening direction (default into adjoining room based on perspective sketches). The WC door is on the perpendicular right return wall, with a real frame and panelled leaf. Its offset, width, hinge and opening direction are adjustable estimates. Top view normally hides the main flight; Full stair plan shows all 14 treads. Door, passage and plank dimensions are indicative.</p><p>Honey-coloured oak, 45° Hungarian-point chevrons pointing left to right. Tap a door or drawer to toggle it, or use the selector below the scene. Cabinet interiors are illustrative; rounded-door hinge and clearance are conceptual. The room glimpses are not measured interiors. The model is not a measured floor plan or a fabrication/collision-certified design.</p></div></details>
 </main>
 <aside class="inspector" aria-labelledby="settingsHeading"><div class="panel-heading"><h2 id="settingsHeading">Configure</h2><span>Live preview</span></div>
 <section class="inspect-group"><h3>Furniture</h3><div class="field"><label for="finish" class="text-sm font-medium text-heading"><span class="material-label"><span id="materialDot" class="material-dot"></span>Finish</span></label><select id="finish" class="block w-full text-sm text-heading border border-default rounded-base bg-neutral-primary-soft"><option value="oak">Oak + greige</option><option value="walnut">Walnut</option><option value="white">White + oak</option></select></div><div class="field"><label for="radius" class="text-sm font-medium text-heading">Corner radius<output id="radiusV" for="radius"></output></label><input id="radius" type="range" min="0" max="550" step="25" value="300" class="w-full cursor-pointer rounded-full"></div><div class="switch-list"><label class="switch-row inline-flex items-center cursor-pointer" for="niche"><span>Open niche<small>Option F only</small></span><input id="niche" type="checkbox" class="switch" role="switch" checked></label></div></section>
@@ -52,15 +52,47 @@ const rect=(x,w,z,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
 const val=id=>Number($(id).value)/1000;
 const fn=a=>typeof a==='function'?a:()=>a;
 let objects=[], marks=[], az=-.48,el=.10,zoom=1,three=null;
-const colors={wood:'#c4a47b',paint:'#a7a49c',dark:'#514b43',stair:'#d3c7b5',tread:'#a98d69',stairStringer:'#cdb18c',stairTread:'#c3a17c',stairRiser:'#c1a17f',stairPost:'#c9ae8a',stairRail:'#cdb18c',ceiling:'#f5f4f0',slabEdge:'#e8e5de',landing:'#c4a582',wall:'#f1efea',door:'#f4f1ea',doorPanel:'#e6e2d9',frame:'#e9e5dc',skirting:'#f4f2ed',metal:'#aaa9a1',floor:'#c69958',wc:'#7295a0',plant:'#809568',pot:'#b2a38e',line:'#807768',fabric:'#929e86'};
-function prism(pts,lo,hi,mat){objects.push({pts,lo:fn(lo),hi:fn(hi),mat})}
+let pickKey=null,thumbnailMode=false;
+const opened=new Set(),parts=new Map();
+const partKey=(type,x,lo,j=0)=>active+':'+type+':'+Math.round(x*1000)+':'+Math.round(lo*1000)+':'+j;
+const isOpen=key=>!thumbnailMode&&opened.has(key);
+function registerPart(key,label){if(!thumbnailMode)parts.set(key,label)}
+function pickable(key,callback){const before=pickKey;pickKey=key;try{return callback()}finally{pickKey=before}}
+function movePrism(pts,lo,hi,mat,px,pz,angle){
+ const c=Math.cos(angle),s=Math.sin(angle),at=([x,z])=>[px+(x-px)*c-(z-pz)*s,pz+(x-px)*s+(z-pz)*c];
+ const inv=(x,z)=>px+(x-px)*c+(z-pz)*s;
+ prism(pts.map(at),(x,z)=>fn(lo)(inv(x,z)),(x,z)=>fn(hi)(inv(x,z)),mat);
+}
+
+const colors={wood:'#c4a47b',paint:'#a7a49c',dark:'#514b43',stair:'#d3c7b5',tread:'#a98d69',stairStringer:'#cdb18c',stairTread:'#c3a17c',stairRiser:'#c1a17f',stairPost:'#c9ae8a',stairRail:'#cdb18c',ceiling:'#f5f4f0',slabEdge:'#e8e5de',landing:'#c4a582',wall:'#f1efea',door:'#f4f1ea',doorPanel:'#e6e2d9',frame:'#e9e5dc',skirting:'#f4f2ed',metal:'#aaa9a1',floor:'#c69958',wc:'#7295a0',plant:'#809568',pot:'#b2a38e',line:'#807768',fabric:'#929e86',roomTile:'#d9d5ce'};
+function prism(pts,lo,hi,mat){objects.push({pts,lo:fn(lo),hi:fn(hi),mat,pick:pickKey})}
 function box(x,y,z,w,h,d,m){if(w>0&&h>0&&d>0)prism(rect(x,w,z,d),y,y+h,m)}
 function segment(x,z,X,Z,width,lo,hi,mat){const l=Math.hypot(X-x,Z-z);if(l<1e-8)return;const u=-(Z-z)*width/(2*l),v=(X-x)*width/(2*l);prism([[x+u,z+v],[X+u,Z+v],[X-u,Z-v],[x-u,z-v]],lo,hi,mat)}
 // All dimensions are in metres; the main renderer and thumbnails share this builder.
 function cabinet(x,w,d,lo,hi,mat='wood',handle=true){
- const top=fn(hi);if(Math.min(top(x),top(x+w))<lo+.001)return;
- prism(rect(x+.002,w-.004,0,d),lo,hi,mat);
- if(handle&&Math.min(top(x),top(x+w))>lo+.19)box(x+w-.045,lo+.09,d,.012,.12,.012,'dark');
+ const top=fn(hi),t=.018,flat=Math.min(top(x),top(x+w));if(flat<lo+.001)return;
+ // Short wedge stays a fixed filler when a hinged opening cannot be useful.
+ if(flat<lo+.10){prism(rect(x+.002,w-.004,0,d),lo,hi,mat);return}
+ const key=partKey('cabinet',x,lo),open=isOpen(key),front=d-.021,px=x+w-.004,pz=d-.0105,angle=open?-Math.PI*.42:0;
+ registerPart(key,lo>.1?'Upper cupboard '+Math.round(x*1000)+' mm':'Tall cupboard '+Math.round(x*1000)+' mm');
+ // Carcass: back, two sides, bottom, sloped top. None blocks the opening.
+ prism(rect(x,w,0,t),lo,hi,mat);
+ prism(rect(x,t,t,front-t),lo,hi,mat);prism(rect(x+w-t,t,t,front-t),lo,hi,mat);
+ box(x+t,lo,t,w-2*t,t,front-t,mat);
+ prism(rect(x+t,w-2*t,t,front-t),a=>Math.max(lo+t,top(a)-t),hi,mat);
+ const inner=flat-lo;
+ if(lo>.1&&inner>.32)box(x+t,lo+inner*.52,t,w-2*t,t,front-t,mat);
+ if(lo===0&&w>=.40&&inner>1.0){
+  box(x+t,lo+inner*.78,t,w-2*t,t,front-t,mat);
+  box(x+t+.025,lo+inner*.72,front*.52,w-2*t-.05,.023,.023,'metal');
+  box(x+t,lo+.21,t,w-2*t,t,front-t,mat);
+ }
+ // Hinge at the high/right side; the latch/handle is on the free left edge.
+ pickable(key,()=>{
+  movePrism(rect(x+.002,w-.004,front,.021),lo+.002,a=>Math.max(lo+.003,top(a)-.002),mat,px,pz,angle);
+  if(handle&&flat>lo+.19){const y=lo===0?Math.min(.85,flat-.16):lo+.09;
+   movePrism(rect(x+.027,.012,d,.012),y,y+.12,'dark',px,pz,angle)}
+ });
 }
 function openShelves(x,w,d,lo,hi,levels){
  const top=fn(hi),t=.018;
@@ -71,11 +103,24 @@ function openShelves(x,w,d,lo,hi,levels){
  for(let i=0;i<levels;i++){const y=lo+i*(Math.min(top(x),top(x+w))-lo)/levels;box(x+t,y,t,w-2*t,t,d-t,'wood')}
 }
 function drawers(x,w,d,lo,hi,count){
- const top=fn(hi),bottom=lo+.05,flat=Math.min(top(x),top(x+w)),step=(flat-bottom)/count;
- box(x,lo,0,w,.05,d-.03,'dark');
- if(step<=.04)return;
- box(x+.002,bottom,0,w-.004,flat-bottom,d-.03,'paint');
- for(let j=0;j<count;j++){let y=bottom+j*step;box(x+.004,y+.003,d-.03,w-.008,step-.006,.03,'paint');box(x+w*.33,y+step*.78,d,w*.34,.012,.012,'dark')}
+ const top=fn(hi),bottom=lo+.05,flat=Math.min(top(x),top(x+w)),step=(flat-bottom)/count,t=.018;
+ box(x,lo,0,w,.05,d-.03,'dark');if(step<=.04)return;
+ box(x,bottom,0,t,flat-bottom,d-.03,'wood');box(x+w-t,bottom,0,t,flat-bottom,d-.03,'wood');
+ box(x+t,bottom,0,w-2*t,flat-bottom,t,'wood');
+ for(let j=0;j<count;j++){
+  const y=bottom+j*step,key=partKey('drawer',x,lo,j),pull=isOpen(key)?Math.min(.43,d*.62):0;
+  registerPart(key,'Drawer '+(j+1)+' · '+Math.round(x*1000)+' mm');
+  pickable(key,()=>{
+   box(x+.004,y+.003,d-.03+pull,w-.008,step-.006,.03,'paint');
+   box(x+w*.33,y+step*.78,d+pull,w*.34,.012,.012,'dark');
+   // The tray is hollow, with separate bottom and four sides.
+   const tx=x+t+.005,tw=w-2*t-.010,tz=t+pull,td=d-.03-t-.006,th=Math.max(.025,step*.68),by=y+.009;
+   box(tx,by,tz,tw,.012,td,'wood');
+   box(tx,by+.012,tz,.012,th,td,'wood');box(tx+tw-.012,by+.012,tz,.012,th,td,'wood');
+   box(tx+.012,by+.012,tz,tw-.024,th,.012,'wood');
+   box(tx+.012,by+.012,tz+td-.012,tw-.024,th,.012,'wood');
+  });
+ }
  if(typeof hi==='function'&&top(x+w)>flat+.001)prism(rect(x,w,0,d),flat,hi,'wood');
 }
 function base(widths,upperDepth=.45,niche=false){
@@ -101,13 +146,37 @@ function bench(x,w,d){
 }
 function roundedColumn(x,r){
  r=Math.max(0,Math.min(1.97-x,.82,r));
- const pts=[[x,0],[1.97,0]];
- if(r>0){for(let i=0;i<=36;i++){const a=i*Math.PI/72;pts.push([1.97-r+r*Math.cos(a),.82-r+r*Math.sin(a)])}}
- else pts.push([1.97,.82]);
- if(1.97-r>x+1e-8||r===0)pts.push([x,.82]);
- prism(pts,0,H,'wood');
- const handleX=x+.035,front=handleX<=1.97-r?.82:.82-r+Math.sqrt(Math.max(0,r*r-(handleX-(1.97-r))**2));
- box(handleX,.83,front,.014,.21,.014,'dark');
+ const right=1.97,front=.82,t=.022,top=H,key=partKey('rounded',x,0);
+ const outline=[[x,0],[right,0]],curve=[];
+ if(r>0){for(let i=0;i<=36;i++){const a=i*Math.PI/72;curve.push([right-r+r*Math.cos(a),front-r+r*Math.sin(a)])}}
+ else curve.push([right,front]);
+ if(right-r>x+1e-8||r===0)curve.push([x,front]);
+ outline.push(...curve);
+ registerPart(key,'Rounded tall cupboard (concept door)');
+ // Full carcass with the original footprint and sloping top.
+ prism(outline,0,t,'wood');
+ prism(outline,a=>top(a)-t,top,'wood');
+ prism(rect(x,t,0,front),t,a=>top(a)-t,'wood');
+ prism(rect(x,right-x,0,t),t,a=>top(a)-t,'wood');
+ if(front-r>t)prism(rect(right-t,t,t,front-r-t),t,a=>top(a)-t,'wood');
+ const flat=H(x),shelfY=flat*.78;
+ prism(outline,shelfY,shelfY+t,'wood');
+ prism(outline,.21,.21+t,'wood');
+ const barDepth=Math.max(.15,(front-r)*.5);
+ box(x+.05,shelfY-.08,barDepth,right-x-.10,.025,.025,'metal');
+ // Curved front is a single conceptual leaf, pivoted at the end of the arc.
+ // The final opening hardware and collision clearance require maker validation.
+ const px=right,pz=front-r,angle=isOpen(key)?-Math.PI*.40:0;
+ pickable(key,()=>{
+  for(let i=0;i<curve.length-1;i++){
+   const a=curve[i],b=curve[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+   if(l<1e-8)continue;
+   const nx=-dz/l*t,nz=dx/l*t;
+   movePrism([a,b,[b[0]+nx,b[1]+nz],[a[0]+nx,a[1]+nz]],t+.002,q=>H(q)-t-.002,'wood',px,pz,angle);
+  }
+  const hx=x+.035,hz=hx<=right-r?front:front-r+Math.sqrt(Math.max(0,r*r-(hx-(right-r))**2));
+  movePrism(rect(hx,.014,hz,.014),.83,1.04,'dark',px,pz,angle);
+ });
 }
 function buildFurniture(id,r,niche){
  if(id==='A'){
@@ -259,9 +328,9 @@ function doorGeometry(dx,dr,theta,intoRoom){
  const at=(u,v)=>[hx+u*along[0]+v*normal[0],hz+u*along[1]+v*normal[1]];
  return {hx,hz,l,sign,at};
 }
-function addPaneledDoor(dx,dr,theta,intoRoom,transform=p=>p){
+function addPaneledDoor(dx,dr,theta,intoRoom,transform=p=>p,key='bedroom'){
  const d=doorGeometry(dx,dr,theta,intoRoom);const at=(u,v)=>transform(d.at(u,v));
- const leaf=(u,w,y,h,v,th,mat)=>{if(w>0&&h>0)prism([at(u,v),at(u+w,v),at(u+w,v+th),at(u,v+th)],y,y+h,mat)};
+ const leaf=(u,w,y,h,v,th,mat)=>{if(w>0&&h>0)pickable(key,()=>prism([at(u,v),at(u+w,v),at(u+w,v+th),at(u,v+th)],y,y+h,mat))};
  leaf(0,d.l,.012,2.016,-.019,.038,'door');
  for(const side of [-1,1]){
   const v=side===1?.019:-.023;
@@ -270,8 +339,10 @@ function addPaneledDoor(dx,dr,theta,intoRoom,transform=p=>p){
    leaf(u,w,y,t,v,.004,'doorPanel');leaf(u,w,y+h-t,t,v,.004,'doorPanel');
    leaf(u,t,y+t,h-2*t,v,.004,'doorPanel');leaf(u+w-t,t,y+t,h-2*t,v,.004,'doorPanel');
   }
-  leaf(d.l-.108,.033,.91,.16,v,.009,'metal');
-  leaf(d.l-.108,.085,1.025,.018,side===1?.029:-.046,.017,'metal');
+  const spindle=d.l-.085;
+  leaf(spindle-.017,.034,.94,.13,v,.009,'metal');
+  leaf(spindle-.009,.018,1.018,.020,side===1?.024:-.046,.022,'metal');
+  leaf(spindle-.105,.114,1.018,.018,side===1?.041:-.058,.017,'metal');
  }
  return d;
 }
@@ -292,7 +363,7 @@ function addWC(right,opp,top,showGuides){
  box(right-.035,0,w.hi,.17,h+.038,.038,'frame');
  box(right-.035,h,w.lo-.038,.17,.038,w.width+.076,'frame');
  const transform=([u,v])=>[right-v,hinge==='far'?w.lo+u:w.hi-u];
- const d=addPaneledDoor(0,w.width,theta,into,transform);
+ registerPart('wc','WC door');const d=addPaneledDoor(0,w.width,theta,into,transform,'wc');
  // Tiny threshold and independent swing arc, visible only in plan/guide mode.
  box(right-.018,.001,w.lo,.136,.008,w.width,'frame');
  if(top||showGuides){
@@ -307,7 +378,7 @@ function addWC(right,opp,top,showGuides){
  $('wcV').value=Math.round(w.centre*1000)+' mm';$('wcSwingV').value=$('wcSwing').value+'°';
  return w;
 }
-function build(){objects=[];marks=[];const r=val('radius'),corr=val('corridor'),gap=val('gap'),dw=val('doorWidth'),theta=+ $('swing').value*Math.PI/180,wc=val('wc'),opp=.82+corr,dx=1.97+gap,dr=dx+dw;
+function build(){objects=[];marks=[];parts.clear();const r=val('radius'),corr=val('corridor'),gap=val('gap'),dw=val('doorWidth'),theta=+ $('swing').value*Math.PI/180,wc=val('wc'),opp=.82+corr,dx=1.97+gap,dr=dx+dw;
 for(const id of ['radius','corridor','doorWidth','gap','wc','stairWidth','projection','wcWidth'])$(id+'V').value=$(id).value+' mm';$('swingV').value=$('swing').value+'°';
 const f=$('finish').value;colors.wood=f==='walnut'?'#846043':'#c9b492';colors.paint=f==='white'?'#eeeae1':f==='walnut'?'#75685c':'#a7a49c';
 if(!$('stairOnly').checked)buildFurniture(active,r,$('niche').checked);
@@ -327,10 +398,17 @@ if($('room').checked){
  box(left,0,-.12,dx-left,architecture.ceilingY,.12,'wall');box(dr,0,-.12,right-dr,architecture.ceilingY,.12,'wall');box(dx,2.04,-.12,dw,architecture.ceilingY-2.04,.12,'wall');
  // Left return wall, matching the enclosure at the lower quarter-turn.
  if($('view').value!=='right'&&$('view').value!=='persp')box(left-.10,0,-.12,.10,architecture.ceilingY,opp+.30,'wall');
- addWC(right,opp,top,$('cutaway').checked);
+ const wcDoor=addWC(right,opp,top,$('cutaway').checked);
+ // Indicative shallow WC interior beyond the door, revealed by opening the leaf.
+ // No fixtures or unseen dimensions are asserted.
+ box(right+.10,-.032,wcDoor.lo-.10,.95,.03,wcDoor.width+.20,'roomTile');
+ box(right+1.05,0,wcDoor.lo-.10,.07,2.44,wcDoor.width+.20,'wall');
+ box(right+.10,0,wcDoor.lo-.17,.95,2.44,.07,'wall');
+ box(right+.10,0,wcDoor.hi+.10,.95,2.44,.07,'wall');
  box(left,0,0,dx-left,.075,.016,'skirting');box(dr,0,0,.25,.075,.016,'skirting');
  box(dx-.038,0,-.12,.038,2.078,.17,'frame');box(dr,0,-.12,.038,2.078,.17,'frame');box(dx-.038,2.04,-.12,dw+.076,.038,.17,'frame');
- addPaneledDoor(dx,dr,theta,intoRoom);
+ registerPart('bedroom','Bedroom door');addPaneledDoor(dx,dr,theta,intoRoom);
+ box(dx-.10,0,-1.12,dw+.20,2.44,.07,'wall');
  box(dx-.17,1.03,.004,.079,.079,.009,'frame');box(dx-.15,1.05,.013,.039,.039,.003,'doorPanel');box(dx-.17,.20,.004,.075,.075,.008,'frame');
  marks.push({p:[dx+dw/2,2.15,.07],t:'Right hinge · '+(intoRoom?'opens into room':'opens into hall')});
  marks.push({p:[1.2,.015,.82+corr/2],t:Math.round(corr*1000)+' mm passage (assumed)'});
@@ -422,16 +500,16 @@ function parquetGrainCanvas(){
  }
  return c;
 }
-function svgRender(){const W=stage.clientWidth||800,Hh=stage.clientHeight||450,sc=Math.min(W/($('stairs').checked?5.3:4.35),Hh/($('stairs').checked&&$('view').value!=='top'&&!($('room').checked&&$('ceiling').checked)?4.5:3.1))*zoom*($('room').checked?1:1.22),b=cameraBasis(),t=target(),project=p=>{let q=sub(p,t);return [W/2+sc*dot(q,b.right),Hh/2-sc*dot(q,b.up)]};let fs=[];for(const o of objects)for(const f of (o.mat==='floor'?[faces(o)[0]]:faces(o))){const depth=f.v.reduce((s,p)=>s+dot(p,b.view),0)/f.v.length;fs.push({...f,depth,mat:o.mat,object:o})}fs.sort((a,b)=>(a.mat==='floor'?-100:a.depth)-(b.mat==='floor'?-100:b.depth));let markup=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}" aria-label="Interactive vector perspective"><defs><pattern id="grain" width="7" height="60" patternUnits="userSpaceOnUse"><path d="M1 0 Q4 30 1 60 M5 0 Q3 30 5 60" stroke="#5d4025" opacity=".11" stroke-width=".45" fill="none"/></pattern></defs>`;for(const f of fs){if(f.mat==='floor'){markup+=svgFloor(f.object,project);continue;}const p=f.v.map(v=>project(v).map(n=>n.toFixed(2)).join(',')).join(' ');markup+=`<polygon points="${p}" fill="${shade(colors[f.mat],f.k)}" stroke="${shade(colors[f.mat],.76)}" stroke-width=".45" stroke-linejoin="round"/>`;if(f.mat==='wood'||f.mat==='tread'||stairMaterials.includes(f.mat))markup+=`<polygon points="${p}" fill="url(#grain)"/>`}for(const m of marks){let [x,y]=project(m.p);markup+=`<text x="${x}" y="${y}" font-size="11" text-anchor="middle" fill="#43565a" stroke="#f2efe9" stroke-width="3" paint-order="stroke" font-family="system-ui">${m.t}</text>`}stage.innerHTML=markup+'</svg>'}
+function svgRender(){const W=stage.clientWidth||800,Hh=stage.clientHeight||450,sc=Math.min(W/($('stairs').checked?5.3:4.35),Hh/($('stairs').checked&&$('view').value!=='top'&&!($('room').checked&&$('ceiling').checked)?4.5:3.1))*zoom*($('room').checked?1:1.22),b=cameraBasis(),t=target(),project=p=>{let q=sub(p,t);return [W/2+sc*dot(q,b.right),Hh/2-sc*dot(q,b.up)]};let fs=[];for(const o of objects)for(const f of (o.mat==='floor'?[faces(o)[0]]:faces(o))){const depth=f.v.reduce((s,p)=>s+dot(p,b.view),0)/f.v.length;fs.push({...f,depth,mat:o.mat,object:o})}fs.sort((a,b)=>(a.mat==='floor'?-100:a.depth)-(b.mat==='floor'?-100:b.depth));let markup=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh}" aria-label="Interactive vector perspective"><defs><pattern id="grain" width="7" height="60" patternUnits="userSpaceOnUse"><path d="M1 0 Q4 30 1 60 M5 0 Q3 30 5 60" stroke="#5d4025" opacity=".11" stroke-width=".45" fill="none"/></pattern></defs>`;for(const f of fs){if(f.mat==='floor'){markup+=svgFloor(f.object,project);continue;}const p=f.v.map(v=>project(v).map(n=>n.toFixed(2)).join(',')).join(' ');markup+=`<polygon points="${p}" fill="${shade(colors[f.mat],f.k)}" stroke="${shade(colors[f.mat],.76)}" stroke-width=".45" stroke-linejoin="round"${f.object.pick?` data-part="${f.object.pick}" style="cursor:pointer"`:''}/>`;if(f.mat==='wood'||f.mat==='tread'||stairMaterials.includes(f.mat))markup+=`<polygon points="${p}" fill="url(#grain)" pointer-events="none"/>`}for(const m of marks){let [x,y]=project(m.p);markup+=`<text x="${x}" y="${y}" font-size="11" text-anchor="middle" fill="#43565a" stroke="#f2efe9" stroke-width="3" paint-order="stroke" font-family="system-ui">${m.t}</text>`}stage.innerHTML=markup+'</svg>'}
 function thumbnail(id,r,niche){
- const saved=objects;objects=[];
+ const saved=objects,prevThumbnail=thumbnailMode;objects=[];thumbnailMode=true;
  try{
   buildFurniture(id,r,niche);
   const a=.58,e=.28,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e),right=[ca,0,-sa],up=[-sa*se,ce,-ca*se],view=[sa*ce,se,ca*ce],t=[.985,.99,.41];
   const project=p=>{const q=sub(p,t);return [60+41*dot(q,right),60-41*dot(q,up)]};
   const fs=objects.flatMap(o=>faces(o).map(f=>({...f,mat:o.mat,depth:f.v.reduce((s,p)=>s+dot(p,view),0)/f.v.length}))).sort((a,b)=>a.depth-b.depth);
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true">'+fs.map(f=>'<polygon points="'+f.v.map(p=>project(p).map(n=>n.toFixed(2)).join(',')).join(' ')+'" fill="'+shade(colors[f.mat],f.k)+'" stroke="'+shade(colors[f.mat],.76)+'" stroke-width=".34" stroke-linejoin="round"/>').join('')+'</svg>';
- }finally{objects=saved}
+ }finally{objects=saved;thumbnailMode=prevThumbnail}
 }
 function updateSidebar(){
  for(const d of designs){
@@ -451,19 +529,51 @@ function initSidebar(){
  for(const d of designs)$('opt'+d.id).addEventListener('click',()=>selectOption(d.id));
 }
 function render(){if(three)three.draw();else svgRender()}
-function refresh(){build();if(three)three.rebuild();render()}
+function refresh(){build();syncPartControl();if(three)three.rebuild();render()}
+function partIsOpen(key){return key==='bedroom'?+$('swing').value>0:key==='wc'?+$('wcSwing').value>0:opened.has(key)}
+function syncPartControl(){
+ const sel=$('partSelect'),prev=sel.value;
+ sel.replaceChildren(...Array.from(parts,([key,label])=>{const o=document.createElement('option');o.value=key;o.textContent=label;return o}));
+ if(parts.has(prev))sel.value=prev;
+ $('partToggle').disabled=!parts.size;
+ $('partToggle').textContent=partIsOpen(sel.value)?'Close':'Open';
+}
+function togglePart(key){
+ if(!parts.has(key))return;
+ if(key==='bedroom'||key==='wc'){const input=$(key==='bedroom'?'swing':'wcSwing');input.value=+input.value>0?0:85}
+ else if(opened.has(key))opened.delete(key);else opened.add(key);
+ refresh();if(parts.has(key)){$('partSelect').value=key;$('partToggle').textContent=partIsOpen(key)?'Close':'Open'}
+}
+function pickAt(e){
+ if(three)return three.pick(e.clientX,e.clientY);
+ return document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-part]')?.getAttribute('data-part')||null;
+}
 function setView(){let v=$('view').value;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));[az,el]=v==='top'?[0,Math.PI/2-.001]:v==='front'?[0,.03]:v==='right'?[-1.05,.20]:[-.48,.10];zoom=1;refresh()}
 const setZoom=factor=>{zoom=Math.max(.55,Math.min(2.5,zoom*factor));render();};
 const rotate=(dx,dy)=>{az=Math.max(-1.35,Math.min(1.35,az-dx*.009));el=Math.max(.02,Math.min(Math.PI/2-.001,el+dy*.009));render();};
-const pointers=new Map();
+const pointers=new Map();let gestureMoved=false,press=null;
 const pinchDist=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1]);};
-stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;pointers.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{
- if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId),before=pointers.size===2?pinchDist():0;pointers.set(e.pointerId,[e.clientX,e.clientY]);
- if(pointers.size===2){if(before>1)setZoom(pinchDist()/before)}
- else if(pointers.size===1)rotate(e.clientX-prev[0],e.clientY-prev[1]);
+stage.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(!pointers.size){gestureMoved=false;press=[e.clientX,e.clientY]}
+ else gestureMoved=true;
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId)
 });
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(ev,e=>pointers.delete(e.pointerId));
+stage.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId)){if(e.pointerType==='mouse')stage.style.cursor=pickAt(e)?'pointer':'grab';return}
+ const prev=pointers.get(e.pointerId),before=pointers.size===2?pinchDist():0;pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pointers.size===2){gestureMoved=true;if(before>1)setZoom(pinchDist()/before)}
+ else if(pointers.size===1){if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)gestureMoved=true;if(gestureMoved)rotate(e.clientX-prev[0],e.clientY-prev[1])}
+});
+stage.addEventListener('pointerup',e=>{
+ const tap=pointers.has(e.pointerId)&&pointers.size===1&&!gestureMoved&&press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<=5;
+ pointers.delete(e.pointerId);if(tap){const key=pickAt(e);if(key)togglePart(key)}
+ if(!pointers.size)press=null;
+});
+for(const ev of ['pointercancel','lostpointercapture'])stage.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(!pointers.size)press=null});
+$('partSelect').onchange=()=>{$('partToggle').textContent=partIsOpen($('partSelect').value)?'Close':'Open'};
+$('partToggle').onclick=()=>togglePart($('partSelect').value);
+$('closeParts').onclick=()=>{opened.clear();$('swing').value=0;$('wcSwing').value=0;refresh()};
 stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(Math.exp(-e.deltaY*.001))},{passive:false});
 stage.addEventListener('keydown',e=>{const keys={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,20],ArrowDown:[0,-20]};if(keys[e.key]){e.preventDefault();rotate(...keys[e.key])}else if(['+','=','-'].includes(e.key)){e.preventDefault();setZoom(e.key==='-'?1/1.15:1.15)}});
 $('view').onchange=setView;
@@ -517,8 +627,8 @@ if(stairMaterials.includes(o.mat)){
  }
  uv.needsUpdate=true;
 }
-g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=!['floor','ceiling','wall','slabEdge','doorPanel','metal','frame','skirting','wc'].includes(o.mat);m.receiveShadow=!['door','doorPanel','metal','frame','ceiling','slabEdge'].includes(o.mat);group.add(m);if(o.mat==='floor')addParquet(o)}}
+g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=!['floor','ceiling','wall','slabEdge','doorPanel','metal','frame','skirting','wc'].includes(o.mat);m.receiveShadow=!['door','doorPanel','metal','frame','ceiling','slabEdge'].includes(o.mat);m.userData.part=o.pick;group.add(m);if(o.mat==='floor')addParquet(o)}}
 function draw3(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const isOrth=$('view').value!=='persp',cam=isOrth?ortho:camera,t=target(),d=($('stairs').checked&&$('view').value!=='top'?($('room').checked&&$('ceiling').checked&&!$('stairOnly').checked?6.65:8.3):($('room').checked?6.3:4.7))*Math.max(1,.95*h/w)/zoom;cam.position.set(t[0]+d*Math.cos(el)*Math.sin(az),t[1]+d*Math.sin(el),t[2]+d*Math.cos(el)*Math.cos(az));cam.lookAt(...t);if(isOrth){let span=Math.max($('stairOnly').checked?4.2:0,$('stairs').checked&&$('view').value!=='top'&&!($('room').checked&&$('ceiling').checked)?4.3:3.1,($('stairs').checked?5.3:4.2)*h/w)/zoom;cam.left=-span*w/h/2;cam.right=span*w/h/2;cam.top=span/2;cam.bottom=-span/2}else cam.aspect=w/h;cam.updateProjectionMatrix();renderer.render(scene,cam)}
-rebuild3();draw3();stage.replaceChildren(renderer.domElement);three={draw:draw3,rebuild:rebuild3};draw3();status.textContent='Live 3D · Physically based materials';
+rebuild3();draw3();stage.replaceChildren(renderer.domElement);const ray=new T.Raycaster(),ndc=new T.Vector2();three={draw:draw3,rebuild:rebuild3,pick:(x,y)=>{const b=renderer.domElement.getBoundingClientRect();if(!b.width||!b.height)return null;ndc.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1);ray.setFromCamera(ndc,$('view').value==='persp'?camera:ortho);const hits=ray.intersectObjects(group.children,false);return hits[0]?.object.userData.part||null}};draw3();status.textContent='Live 3D · Physically based materials';
 }catch(e){status.textContent='Vector preview · WebGL unavailable';console.warn(e)}
 </script></body></html>
