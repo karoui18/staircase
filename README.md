@@ -1,6 +1,6 @@
 # Under-stair configurator
 
-A static, single-page furniture and room visualization of the rounded hybrid (option F). Vanilla JavaScript and Three.js loaded from a pinned CDN URL; an interactive SVG fallback is available without the CDN. No npm dependencies, build step, or backend.
+A static, single-page furniture and room visualization with six switchable furniture layouts (options A–F). Vanilla JavaScript and Three.js loaded from a pinned CDN URL; an interactive SVG fallback is available without the CDN. No npm dependencies, build step, or backend.
 
 ## Run locally
 
@@ -24,3 +24,16 @@ Furniture envelope: 1970 mm wide, 820 mm deep, 635–2030 mm high. Stair, door a
 ## Validation
 
 JavaScript syntax checked. Actual textured WebGL rendering depends on browser and CDN availability; it has not been independently verified in this environment.
+
+## Design gallery and staircase reference
+
+The sidebar contains six keyboard-accessible design buttons with geometry-derived SVG snapshots, hover and selected states. Click to switch the shared 3D/SVG model while retaining the current room and camera settings. Rounded designs E/F retain separate radius values. No additional runtime dependencies were introduced.
+
+- A: five vertical compartments.
+- B: continuous drawers and upper cabinets.
+- C: hybrid drawers and full-height wardrobe.
+- D: lateral bench.
+- E: central bench and rounded column.
+- F: hybrid drawers, optional niche and rounded column.
+
+Measured underside reference (mm): x = 0 / 500 / 1000 / 1500 / 2000; heights = 657 / 1011 / 1366 / 1728 / 2075. The staircase underside interpolates these points, with the furniture centred in the 2000 mm opening. The conflicting raw depth readings of 845–870 mm are exposed as an adjustable stair-width control. The original stair photos were not recovered. Tread count, finish, thickness, stair structure and door/WC geometry are provisional; this is not a fabrication or collision-certified model. Rounded columns are exterior visualization solids; internal fittings and opening hardware are not modeled.
