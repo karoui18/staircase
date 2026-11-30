@@ -29,7 +29,7 @@ export async function createGIController(T,renderer,scene,report){
  const tracer=new WebGLPathTracer(renderer);
  tracer.renderDelay=0;tracer.minSamples=1;tracer.fadeDuration=0;tracer.dynamicLowRes=false;
  tracer.rasterizeScene=false;tracer.textureSize.set(512,512);tracer.multipleImportanceSampling=true;tracer.filterGlossyFactor=.15;
- let timer=0,frame=0,active=false,dirty=true,lastCamera=null,limit=32,version=0,failed=null,paused=false,tickFn=null,lastReport='';
+ let timer=0,frame=0,active=false,dirty=true,lastCamera=null,limit=32,version=0,failed=null,paused=false,tickFn=null,lastReport='',mode='gi';
  const show=t=>{lastReport=t;report(t)};
  const pauseButton=(disabled=false)=>{$('giPause').textContent=paused?'Resume':'Pause';$('giPause').disabled=disabled};
  const cancel=()=>{clearTimeout(timer);cancelAnimationFrame(frame);timer=frame=0;version++};
@@ -38,10 +38,11 @@ export async function createGIController(T,renderer,scene,report){
  function start(camera){
   if(!active||!camera)return;
   cancel();tickFn=null;paused=false;pauseButton();const run=version;
-  const quality=$('giQuality').value,q=quality==='final'?{scale:1,bounces:10,samples:256}:quality==='high'?{scale:.75,bounces:8,samples:128}:{scale:.35,bounces:6,samples:32};
+  const quality=$('giQuality').value,preview=mode==='rt',label=preview?'RT':'RT-GI';
+  const q=preview?(quality==='final'?{scale:1,bounces:2,samples:64}:quality==='high'?{scale:.65,bounces:2,samples:32}:{scale:.35,bounces:2,samples:16}):(quality==='final'?{scale:1,bounces:12,samples:256}:quality==='high'?{scale:.75,bounces:8,samples:128}:{scale:.35,bounces:6,samples:32});
   tracer.renderScale=q.scale;tracer.bounces=q.bounces;tracer.transmissiveBounces=4;limit=q.samples;
   renderer.toneMappingExposure=+$('giExposure').value/100;
-  show('GI · preparing light transport…');
+  show(label+' · preparing light transport…');
   // Wait for input to settle. Rebuild BVH only for geometry/light changes.
   timer=setTimeout(()=>{
    if(!active||run!==version)return;
@@ -54,7 +55,7 @@ export async function createGIController(T,renderer,scene,report){
      try{
       tracer.renderSample();
       const n=Math.floor(tracer.samples);
-      if(n!==last){last=n;show('GI · '+n+' / '+limit+' samples · '+q.bounces+' bounces')}
+      if(n!==last){last=n;show(label+' · '+n+' / '+limit+' samples · '+q.bounces+' bounces')}
       if(n>=limit){tickFn=null;pauseButton(true);return}
       if(n===0&&performance.now()-started>60000)throw Error('Path-tracing shader did not produce samples');
       timer=setTimeout(()=>{if(!paused&&active&&run===version)frame=requestAnimationFrame(tick)},80);
@@ -63,5 +64,5 @@ export async function createGIController(T,renderer,scene,report){
    }catch(e){stop();failed?.(e)}
   },180);
  }
- return {enable(onError){failed=onError;active=true;dirty=true},stop,invalidate,start,togglePause(){if(!active)return;paused=!paused;pauseButton();if(paused){cancelAnimationFrame(frame);frame=0;report(lastReport+' · paused')}else{report(lastReport);if(tickFn){clearTimeout(timer);frame=requestAnimationFrame(tickFn)}}},get samples(){return tracer.samples}};
+ return {enable(onError,renderMode='gi'){failed=onError;mode=renderMode;active=true;dirty=true},stop,invalidate,start,togglePause(){if(!active)return;paused=!paused;pauseButton();if(paused){cancelAnimationFrame(frame);frame=0;report(lastReport+' · paused')}else{report(lastReport);if(tickFn){clearTimeout(timer);frame=requestAnimationFrame(tickFn)}}},get samples(){return tracer.samples}};
 }

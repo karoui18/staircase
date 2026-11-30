@@ -81,7 +81,14 @@ window.addEventListener('load',()=>{
 },{once:true});
 for(const id of ['stairs','room','groundFloor','ceiling','cutaway','fullPlan','stairOnly','corridor','doorWidth','gap','swing','wc','stairWidth','doorDirection','projection','wcWidth','wcSwing','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(state.active==='E'||state.active==='F')radii[state.active]=+$('radius').value;refresh();updateSidebar()});initSidebar();new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
 
-$('lightingMode').addEventListener('change',()=>{$('giSettings').classList.toggle('hidden',$('lightingMode').value!=='gi');state.three?.setLighting($('lightingMode').value)});
+$('lightingMode').addEventListener('change',()=>{
+ const mode=$('lightingMode').value,rt=mode==='rt';
+ $('giSettings').classList.toggle('hidden',!['rt','gi'].includes(mode));
+ for(const [id,label] of [['draft',rt?'Draft · 16 samples':'Draft · 32 samples'],['high',rt?'High · 32 samples':'High · 128 samples'],['final',rt?'Final · 64 samples':'Final · 256 samples']]){
+  $('giQuality').querySelector('[value="'+id+'"]').textContent=label;
+ }
+ state.three?.setLighting(mode);
+});
 $('giQuality').addEventListener('change',()=>state.three?.restartGI());
 $('giExposure').addEventListener('input',()=>{$('giExposureV').value=(+$('giExposure').value/100).toFixed(2);state.three?.restartGI()});
 $('giRestart').addEventListener('click',()=>state.three?.restartGI());$('giPause').addEventListener('click',()=>state.three?.pauseGI());

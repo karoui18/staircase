@@ -8,12 +8,12 @@ export function createLighting(T,renderer,scene,status){
  renderer.toneMappingExposure=next.exposure;next.update();renderer.shadowMap.needsUpdate=true}
  install(rigs.studio);
  return {update(){current?.update();renderer.shadowMap.needsUpdate=true},async set(mode){
- const token=++serial;
+ const token=++serial,key=mode==='rt'?'gi':mode;
  if(mode==='studio'){install(rigs.studio);status.textContent='Studio · direct lighting';return true}
- status.textContent=mode==='gi'?'Preparing GI sky…':'Preparing architectural daylight…';
+ status.textContent=key==='gi'?'Preparing ray-traced daylight…':'Preparing architectural daylight…';
  try{
- if(!rigs[mode]){pending[mode]??=(mode==='gi'?createGIRig(T,renderer):daylight(T,renderer));rigs[mode]=await pending[mode]}
- if(token!==serial)return false;install(rigs[mode]);status.textContent=mode==='gi'?'GI · initializing path tracer':'Daylight · physical sky + opening lights (preview)';return true;
- }catch(e){delete pending[mode];if(token!==serial)return false;install(rigs.studio);status.textContent='Lighting unavailable · studio fallback';console.warn(e);return false}
+ if(!rigs[key]){pending[key]??=(key==='gi'?createGIRig(T,renderer):daylight(T,renderer));rigs[key]=await pending[key]}
+ if(token!==serial)return false;install(rigs[key]);status.textContent=key==='gi'?'RT · initializing path tracer':'Daylight · physical sky + opening lights (preview)';return true;
+ }catch(e){delete pending[key];if(token!==serial)return false;install(rigs.studio);status.textContent='Lighting unavailable · studio fallback';console.warn(e);return false}
  }};
 }
