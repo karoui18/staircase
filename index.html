@@ -203,9 +203,9 @@ function buildUpperStructure(left,right,sd,opp,showCeiling){
  if(showCeiling){
   // Opening (trémie) is left open over the flight and lower turn.
   box(left,ceil,sd+.018,xmax-left,upper-ceil,Math.max(.06,opp+.18-sd-.018),'ceiling');
-  box(end,ceil,-.12,xmax-end,upper-ceil,sd+.138,'ceiling');
+  box(end,ceil,-.12,xmax-end,upper-ceil-.018,sd+.138,'ceiling');
  }else{
-  box(end,ceil,0,xmax-end,upper-ceil,sd,'slabEdge');
+  box(end,ceil,0,xmax-end,upper-ceil-.018,sd,'slabEdge');
  }
  // Separate finish layer flush with the upper floor level.
  box(end,upper-.018,0,xmax-end,.018,sd,'landing');
