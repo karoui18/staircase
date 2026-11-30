@@ -4,7 +4,7 @@ import {daylight} from './daylight.js';
 export function createLighting(T,renderer,scene,draw,status){
  const rigs={studio:studio(T,renderer)};let current=null,serial=0,pending=null;
  function install(next){if(current!==next){if(current)scene.remove(current.group);current=next;scene.add(next.group)}
- scene.environment=next.environment;scene.environmentIntensity=next.environment?.isTexture ? .65:1;
+ scene.environment=next.environment;scene.environmentIntensity=next.environment?.isTexture ? .22:1;
  renderer.toneMappingExposure=next.exposure;next.update();renderer.shadowMap.needsUpdate=true}
  install(rigs.studio);
  return {update(){current?.update();renderer.shadowMap.needsUpdate=true},async set(mode){
