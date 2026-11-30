@@ -20,7 +20,7 @@ function movePrism(pts,lo,hi,mat,px,pz,angle){
  prism(pts.map(at),(x,z)=>fn(lo)(inv(x,z)),(x,z)=>fn(hi)(inv(x,z)),mat);
 }
 
-const colors={wood:'#c4a47b',paint:'#a7a49c',dark:'#514b43',stair:'#d3c7b5',tread:'#a98d69',stairStringer:'#cdb18c',stairTread:'#c3a17c',stairRiser:'#c1a17f',stairPost:'#c9ae8a',stairRail:'#cdb18c',ceiling:'#f5f4f0',slabEdge:'#e8e5de',landing:'#c4a582',wall:'#f1efea',door:'#f4f1ea',doorPanel:'#e6e2d9',frame:'#e9e5dc',skirting:'#f4f2ed',metal:'#aaa9a1',floor:'#c69958',wc:'#7295a0',plant:'#809568',pot:'#b2a38e',line:'#807768',fabric:'#929e86',roomTile:'#d9d5ce',ikeaFrame:'#f3f1eb',ikeaDoor:'#f8f7f2',ikeaFoot:'#a9a8a1'};
+const colors={wood:'#c4a47b',paint:'#a7a49c',dark:'#514b43',stair:'#d3c7b5',tread:'#a98d69',stairStringer:'#cdb18c',stairTread:'#c3a17c',stairRiser:'#c1a17f',stairPost:'#c9ae8a',stairRail:'#cdb18c',ceiling:'#f5f4f0',slabEdge:'#e8e5de',landing:'#c4a582',wall:'#f1efea',door:'#f4f1ea',doorPanel:'#e6e2d9',frame:'#e9e5dc',skirting:'#f4f2ed',metal:'#aaa9a1',floor:'#c69958',wc:'#7295a0',plant:'#809568',pot:'#b2a38e',line:'#807768',fabric:'#929e86',roomTile:'#d9d5ce'};
 // Eliminate degenerate edges at source; retain meaningful profile vertices.
 function prism(pts,lo,hi,mat){
  const clean=[],eps=1e-8;
