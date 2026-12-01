@@ -1,3 +1,4 @@
+import {doorAngle} from '../motion.js';
 import {$,val} from '../core.js';
 import {stairEnd} from '../staircase.js';
 import {wcOpening} from '../doors.js';
@@ -15,8 +16,8 @@ export async function createGIRig(T,renderer){
  group.add(bedroom,wc,upper);
  function update(){
  const dx=1.97+val('gap'),dw=val('doorWidth'),right=Math.max(dx+dw+.25,stairEnd()+.35),w=wcOpening(right,.82+val('corridor'),val('wc'),val('wcWidth')),room=$('room').checked&&!$('stairOnly').checked;
- bedroom.width=dw-.06;bedroom.position.set(dx+dw/2,1.02,-.16);bedroom.rotation.set(0,Math.PI,0);bedroom.intensity=room?1.4*Math.sin(Number($('swing').value)*Math.PI/180):0;
- wc.width=w.width-.06;wc.position.set(right+.14,1.02,w.centre);wc.rotation.set(0,Math.PI/2,0);wc.intensity=room?1.0*Math.sin(Number($('wcSwing').value)*Math.PI/180):0;
+ bedroom.width=dw-.06;bedroom.position.set(dx+dw/2,1.02,-.16);bedroom.rotation.set(0,Math.PI,0);bedroom.intensity=room?1.4*Math.sin(doorAngle('bedroom')):0;
+ wc.width=w.width-.06;wc.position.set(right+.14,1.02,w.centre);wc.rotation.set(0,Math.PI/2,0);wc.intensity=room?1.0*Math.sin(doorAngle('wc')):0;
  upper.position.set(1.30,2.65,val('stairWidth')*.5);upper.rotation.set(-Math.PI/2,0,0);upper.intensity=room&&$('stairs').checked?.8:0;
  }
  update();

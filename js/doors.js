@@ -1,14 +1,16 @@
 import {$,val,rect,prism,box,segment,pickable,registerPart,state} from './core.js';
 import {architecture} from './staircase.js';
+import {doorAngle,rotationMotion} from './motion.js';
 function doorGeometry(dx,dr,theta,intoRoom){
  const sign=intoRoom?-1:1,hx=dr-.021,hz=intoRoom?-.091:.026,l=dr-dx-.042;
  const along=[-Math.cos(theta),sign*Math.sin(theta)],normal=[Math.sin(theta),sign*Math.cos(theta)];
  const at=(u,v)=>[hx+u*along[0]+v*normal[0],hz+u*along[1]+v*normal[1]];
  return {hx,hz,l,sign,at};
 }
-function addPaneledDoor(dx,dr,theta,intoRoom,transform=p=>p,key='bedroom'){
+function addPaneledDoor(dx,dr,theta,intoRoom,transform=p=>p,key='bedroom',orientation=1){
  const d=doorGeometry(dx,dr,theta,intoRoom);const at=(u,v)=>transform(d.at(u,v));
- const leaf=(u,w,y,h,v,th,mat)=>{if(w>0&&h>0)pickable(key,()=>prism([at(u,v),at(u+w,v),at(u+w,v+th),at(u,v+th)],y,y+h,mat))};
+ const [px,pz]=transform([d.hx,d.hz]),motion=rotationMotion(key,px,pz,-d.sign*orientation*Math.PI/2,theta/(Math.PI/2));
+ const leaf=(u,w,y,h,v,th,mat)=>{if(w>0&&h>0)pickable(key,()=>prism([at(u,v),at(u+w,v),at(u+w,v+th),at(u,v+th)],y,y+h,mat),motion)};
  leaf(0,d.l,.012,2.016,-.019,.038,'door');
  for(const side of [-1,1]){
   const v=side===1?.019:-.023;
@@ -32,7 +34,7 @@ function wcOpening(right,opp,requested,width){
 }
 function addWC(right,opp,top,showGuides,bounds=null){
  const w=wcOpening(right,opp,val('wc'),val('wcWidth')),h=2.04,ceil=architecture.ceilingY;
- const hinge=$('wcHinge').value,into=$('wcDirection').value==='room',theta=+$('wcSwing').value*Math.PI/180;
+ const hinge=$('wcHinge').value,into=$('wcDirection').value==='room',theta=doorAngle('wc');
  // Wall spans along Z. Jambs and lintel bound a real opening.
  const start=bounds?.start??-.12,end=bounds?.end??(opp+.18);
  box(right,0,start,.10,ceil,w.lo-start,'wall');
@@ -42,7 +44,7 @@ function addWC(right,opp,top,showGuides,bounds=null){
  box(right-.035,0,w.hi,.17,h+.038,.038,'frame');
  box(right-.035,h,w.lo-.038,.17,.038,w.width+.076,'frame');
  const transform=([u,v])=>[right-v,hinge==='far'?w.lo+u:w.hi-u];
- registerPart('wc','WC door');const d=addPaneledDoor(0,w.width,theta,into,transform,'wc');
+ registerPart('wc','WC door');const d=addPaneledDoor(0,w.width,theta,into,transform,'wc',hinge==='far'?1:-1);
  // Tiny threshold and independent swing arc, visible only in plan/guide mode.
  box(right-.018,.001,w.lo,.136,.008,w.width,'frame');
  if(top||showGuides){

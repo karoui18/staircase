@@ -5,6 +5,7 @@ import {createPBRMaterials,applyMaterialUV} from './materials/pbr.js';
 import {drawCamera} from './camera.js';
 import {createLighting} from './lighting/index.js';
 import {createGIController} from './lighting/gi.js';
+import {isAnimating,relativeTransform} from './motion.js';
 export async function createRenderer(){
  const T=await import('three'),scene=new T.Scene();scene.background=new T.Color('#eae7e0');
  const camera=new T.PerspectiveCamera(36,1,.08,25),ortho=new T.OrthographicCamera(-1,1,1,-1,.08,25);
@@ -13,7 +14,7 @@ export async function createRenderer(){
  const group=new T.Group();scene.add(group);
  let gi=null,mode='studio',serial=0,giPending=null;
  const lighting=createLighting(T,renderer,scene,$('lightingStatus'));
- const draw3=()=>{const cam=drawCamera({renderer,scene,camera,ortho});if(['rt','gi'].includes(mode)&&gi)gi.start(cam)};
+ const draw3=()=>{const cam=drawCamera({renderer,scene,camera,ortho});if(['rt','gi'].includes(mode)&&gi){if(isAnimating())$('lightingStatus').textContent=(mode==='rt'?'RT':'RT-GI')+' · interactive motion preview';else gi.start(cam)}};
  async function fallback(error,token){
   if(token!==serial)return;
   console.warn('GI fallback',error);gi?.stop();mode='studio';await lighting.set('studio');
@@ -59,7 +60,11 @@ function addParquet(o){
 }
 function rebuild3(){gi?.invalidate();lighting.update();for(const o of [...group.children]){group.remove(o);o.geometry.dispose()}for(const k in materials)materials[k].color.set(k==='floor'?'#89623d':colors[k]);const seen=new Set();for(const o of state.objects){const signature=o.mat+'|'+(o.pick||'')+'|'+o.pts.map(([x,z])=>[x,z,o.lo(x,z),o.hi(x,z)].map(v=>Math.round(v*1e6)).join(',')).sort().join(';');if(seen.has(signature))continue;seen.add(signature);const sh=new T.Shape();o.pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),v=Math.max(0,Math.min(1,p.getY(i))),l=o.lo(x,z);p.setY(i,l+(o.hi(x,z)-l)*v)}p.needsUpdate=true;g.computeVertexNormals();
 applyMaterialUV(g,o);
-g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=!['floor','ceiling','wall','slabEdge','doorPanel','metal','frame','skirting','wc'].includes(o.mat);m.receiveShadow=!['door','doorPanel','metal','frame','ceiling','slabEdge'].includes(o.mat);m.userData.part=o.pick;group.add(m);if(o.mat==='floor')addParquet(o)}}
-rebuild3();draw3();stage.replaceChildren(renderer.domElement);const ray=new T.Raycaster(),ndc=new T.Vector2();const api={draw:draw3,rebuild:rebuild3,setLighting,restartGI,pauseGI,pick:(x,y)=>{const b=renderer.domElement.getBoundingClientRect();if(!b.width||!b.height)return null;ndc.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1);ray.setFromCamera(ndc,['persp','wcExit'].includes($('view').value)?camera:ortho);const hits=ray.intersectObjects(group.children,false);return hits[0]?.object.userData.part||null}};draw3();status.textContent='Live 3D · PBR material maps';return api;
+g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=!['floor','ceiling','wall','slabEdge','doorPanel','metal','frame','skirting','wc'].includes(o.mat);m.receiveShadow=!['door','doorPanel','metal','frame','ceiling','slabEdge'].includes(o.mat);m.userData.part=o.pick;m.userData.motion=o.motion;group.add(m);if(o.mat==='floor')addParquet(o)}}
+function updateMotion(){
+ gi?.invalidate();lighting.update();
+ for(const m of group.children){const motion=m.userData.motion;if(!motion)continue;const t=relativeTransform(motion);m.position.set(t.x,0,t.z);m.rotation.y=t.angle;m.updateMatrixWorld(true)}
+}
+rebuild3();draw3();stage.replaceChildren(renderer.domElement);const ray=new T.Raycaster(),ndc=new T.Vector2();const api={draw:draw3,rebuild:rebuild3,updateMotion,setLighting,restartGI,pauseGI,pick:(x,y)=>{const b=renderer.domElement.getBoundingClientRect();if(!b.width||!b.height)return null;ndc.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1);ray.setFromCamera(ndc,['persp','wcExit'].includes($('view').value)?camera:ortho);const hits=ray.intersectObjects(group.children,false);return hits[0]?.object.userData.part||null}};draw3();status.textContent='Live 3D · PBR material maps';return api;
 
 }

@@ -1,9 +1,10 @@
-import {H,rect,fn,state,partKey,isOpen,registerPart,pickable,movePrism,prism,box,segment} from '../core.js';
+import {H,rect,fn,state,partKey,registerPart,pickable,movePrism,prism,box,segment} from '../core.js';
+import {motionValue,rotationMotion,slideMotion} from '../motion.js';
 function cabinet(x,w,d,lo,hi,mat='wood',handle=true){
  const top=fn(hi),t=.018,flat=Math.min(top(x),top(x+w));if(flat<lo+.001)return;
  // Short wedge stays a fixed filler when a hinged opening cannot be useful.
  if(flat<lo+.10){prism(rect(x+.002,w-.004,0,d),lo,hi,mat);return}
- const key=partKey('cabinet',x,lo),open=isOpen(key),front=d-.021,px=x+w-.004,pz=d-.0105,angle=open?-Math.PI*.42:0;
+ const key=partKey('cabinet',x,lo),pose=motionValue(key),front=d-.021,px=x+w-.004,pz=d-.0105,angle=-Math.PI*.42*pose;
  registerPart(key,lo>.1?'Upper cupboard '+Math.round(x*1000)+' mm':'Tall cupboard '+Math.round(x*1000)+' mm');
  // Carcass: back, two sides, bottom, sloped top. None blocks the opening.
  prism(rect(x,w,0,t),lo,hi,mat);
@@ -22,7 +23,7 @@ function cabinet(x,w,d,lo,hi,mat='wood',handle=true){
   movePrism(rect(x+.002,w-.004,front,.021),lo+.002,a=>Math.max(lo+.003,top(a)-.002),mat,px,pz,angle);
   if(handle&&flat>lo+.19){const y=lo===0?Math.min(.85,flat-.16):lo+.09;
    movePrism(rect(x+.027,.012,d,.012),y,y+.12,'dark',px,pz,angle)}
- });
+ },rotationMotion(key,px,pz,-Math.PI*.42,pose));
 }
 function openShelves(x,w,d,lo,hi,levels){
  const top=fn(hi),t=.018;
@@ -39,7 +40,7 @@ function drawers(x,w,d,lo,hi,count){
  box(x,bottom,0,t,flat-bottom,d-.03,'wood');box(x+w-t,bottom,0,t,flat-bottom,d-.03,'wood');
  box(x+t,bottom,0,w-2*t,flat-bottom,t,'wood');
  for(let j=0;j<count;j++){
-  const y=bottom+j*step,key=partKey('drawer',x,lo,j),pull=isOpen(key)?Math.min(.43,d*.62):0;
+  const y=bottom+j*step,key=partKey('drawer',x,lo,j),pose=motionValue(key),travel=Math.min(.43,d*.62),pull=travel*pose;
   registerPart(key,'Drawer '+(j+1)+' · '+Math.round(x*1000)+' mm');
   pickable(key,()=>{
    box(x+.004,y+.003,d-.03+pull,w-.008,step-.006,.03,'paint');
@@ -50,7 +51,7 @@ function drawers(x,w,d,lo,hi,count){
    box(tx,by+.012,tz,.012,th,td,'wood');box(tx+tw-.012,by+.012,tz,.012,th,td,'wood');
    box(tx+.012,by+.012,tz,tw-.024,th,.012,'wood');
    box(tx+.012,by+.012,tz+td-.012,tw-.024,th,.012,'wood');
-  });
+  },slideMotion(key,travel,pose));
  }
  if(typeof hi==='function'&&top(x+w)>flat+.001)prism(rect(x,w,0,d),flat,hi,'wood');
 }
@@ -103,7 +104,7 @@ function roundedColumn(x,r){
  box(x+.05,shelfY-.08,barDepth,right-x-.10,.025,.025,'metal');
  // Curved front is a single conceptual leaf, pivoted at the end of the arc.
  // The final opening hardware and collision clearance require maker validation.
- const px=right,pz=front-r,angle=isOpen(key)?-Math.PI*.40:0;
+ const px=right,pz=front-r,pose=motionValue(key),angle=-Math.PI*.40*pose;
  pickable(key,()=>{
   // One continuous curved leaf, rather than overlapping extruded strips.
   // This removes seam-face z-fighting while retaining the outer envelope.
@@ -115,7 +116,7 @@ function roundedColumn(x,r){
   movePrism(doorPolygon,t+.002,q=>H(q)-t-.002,'wood',px,pz,angle);
   const hx=x+.035,hz=hx<=right-r?front:front-r+Math.sqrt(Math.max(0,r*r-(hx-(right-r))**2));
   movePrism(rect(hx,.014,hz,.014),.83,1.04,'dark',px,pz,angle);
- });
+ },rotationMotion(key,px,pz,-Math.PI*.40,pose));
 }
 
 export {cabinet,openShelves,drawers,base,bench,roundedColumn};

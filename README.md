@@ -87,3 +87,7 @@ Four selectable modes: Studio and Architectural daylight (raster), RT (two-bounc
 ## Cabinet finishes
 
 Eight presets: Oak + greige, White, White + oak, Sage green, Sage green + oak, Muted blue, Muted blue + oak, Walnut. `js/materials/finishes.js` defines approximate, IKEA-inspired colours (not official manufacturer paint codes). Solid finishes use lacquer on all wooden cabinet surfaces. Mixed finishes use lacquer on closed cabinetry and natural oak on worktops, open storage and slatted accents. Original oak/greige and walnut assignments are retained. The furniture registry scopes finish changes to newly built cabinet geometry, leaving stair, parquet and surrounding room materials unchanged. PBR, RT, RT-GI, SVG and sidebar previews share the same palette.
+
+## Door and drawer animation
+
+`js/motion.js` owns time-based eased poses (roughly 420–650 ms for full travel). Drawers translate as a complete tray, while flat, curved and room door leaves rotate with their hardware around the existing hinge. Repeated clicks reverse from the current pose, Close all animates open components together, and manual room-door sliders remain direct controls. Reduced-motion preferences disable animations. The WebGL renderer moves only tagged meshes during the animation and updates lighting; RT/RT-GI use the raster preview during movement and restart accumulation at the final pose. The vector fallback also follows the intermediate poses. Existing opening angles, travel, cabinet dimensions and conceptual hinge clearances remain unchanged.

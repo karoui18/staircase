@@ -1,3 +1,4 @@
+import {doorAngle} from '../motion.js';
 import {$,val} from '../core.js';
 import {stairEnd} from '../staircase.js';
 import {wcOpening} from '../doors.js';
@@ -18,8 +19,8 @@ export async function daylight(T,renderer){
  group.add(bedroom,wc,opening);
  function update(){
   const dx=1.97+val('gap'),dw=val('doorWidth'),right=Math.max(dx+dw+.25,stairEnd()+.35),w=wcOpening(right,.82+val('corridor'),val('wc'),val('wcWidth')),room=$('room').checked&&!$('stairOnly').checked;
-  bedroom.width=dw;bedroom.position.set(dx+dw/2,1.02,-.10);bedroom.rotation.set(0,Math.PI,0);bedroom.intensity=room?2.4*Math.sin(Number($('swing').value)*Math.PI/180):0;
-  wc.width=w.width;wc.position.set(right+.08,1.02,w.centre);wc.rotation.set(0,Math.PI/2,0);wc.intensity=room?1.8*Math.sin(Number($('wcSwing').value)*Math.PI/180):0;
+  bedroom.width=dw;bedroom.position.set(dx+dw/2,1.02,-.10);bedroom.rotation.set(0,Math.PI,0);bedroom.intensity=room?2.4*Math.sin(doorAngle('bedroom')):0;
+  wc.width=w.width;wc.position.set(right+.08,1.02,w.centre);wc.rotation.set(0,Math.PI/2,0);wc.intensity=room?1.8*Math.sin(doorAngle('wc')):0;
   opening.position.set(1.15,2.43,val('stairWidth')*.5);opening.rotation.set(-Math.PI/2,0,0);opening.intensity=room&&$('stairs').checked?1.5:0;
  }
  update();
