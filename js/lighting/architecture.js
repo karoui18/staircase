@@ -26,21 +26,21 @@ export async function architectureLighting(T,renderer,scene){
  function update(){
   const natural=power('naturalLight'),art=power('artificialLight'),room=$('room').checked&&!$('stairOnly').checked,ext=extendedContext();
   const dx=1.97+val('gap'),dw=val('doorWidth'),right=Math.max(dx+dw+.25,stairEnd()+.35),opp=.82+val('corridor'),w=wcOpening(right,opp,val('wc'),val('wcWidth'));
-  scene.environmentIntensity=.58*natural;scene.background=new T.Color().copy(night).lerp(day,natural);
+  scene.environmentIntensity=.32*natural;scene.background=new T.Color().copy(night).lerp(day,natural);
   // Global diffuse approximation, kept deliberately restrained to retain depth.
-  hemi.intensity=.62*natural+.20*art;sun.intensity=2.2*natural;
+  hemi.intensity=.52*natural+.60*art;sun.intensity=1.35*natural;
   for(let i=0;i<windows.length;i++){
    const l=windows[i],o=state.windows[i];l.visible=!!o;
    if(!o)continue;
-   l.position.set(o.x,o.y,o.z);l.width=o.width;l.height=o.height;l.lookAt(o.x+o.nx,o.y,o.z+o.nz);l.intensity=3.0*natural;
+   l.position.set(o.x,o.y,o.z);l.width=o.width;l.height=o.height;l.lookAt(o.x+o.nx,o.y,o.z+o.nz);l.intensity=1.8*natural;
   }
   // The cutaway local view has no exterior apertures; this emitter approximates
   // the living-room continuation. In full context it becomes a weaker bounce fill.
-  living.position.set(1.05,1.28,opp+.06);living.rotation.set(0,0,0);living.intensity=room?(ext?.55:2.0)*natural:0;
-  bedroom.width=dw-.06;bedroom.position.set(dx+dw/2,1.02,-.14);bedroom.rotation.set(0,Math.PI,0);bedroom.intensity=room?(1.1*natural+.40*art)*Math.sin(doorAngle('bedroom')):0;
-  wc.width=w.width-.06;wc.position.set(right+.12,1.02,w.centre);wc.rotation.set(0,Math.PI/2,0);wc.intensity=room?.45*art*Math.sin(doorAngle('wc')):0;
-  stairwell.position.set(1.22,2.42,val('stairWidth')*.5);stairwell.rotation.set(-Math.PI/2,0,0);stairwell.intensity=room&&$('stairs').checked?.65*natural:0;
+  living.position.set(1.05,1.28,opp+.06);living.rotation.set(0,0,0);living.intensity=room?(ext?.35:1.1)*natural:0;
+  bedroom.width=dw-.06;bedroom.position.set(dx+dw/2,1.02,-.14);bedroom.rotation.set(0,Math.PI,0);bedroom.intensity=room?(.75*natural+.25*art)*Math.sin(doorAngle('bedroom')):0;
+  wc.width=w.width-.06;wc.position.set(right+.12,1.02,w.centre);wc.rotation.set(0,Math.PI/2,0);wc.intensity=room?.30*art*Math.sin(doorAngle('wc')):0;
+  stairwell.position.set(1.22,2.42,val('stairWidth')*.5);stairwell.rotation.set(-Math.PI/2,0,0);stairwell.intensity=room&&$('stairs').checked?.45*natural:0;
   fixtures.update(art);
  }
- return {group,environment:sky.environment,exposure:1.04,environmentIntensity:.46,update,dispose(){sun.shadow.dispose();sky.dispose()}};
+ return {group,environment:sky.environment,exposure:.92,environmentIntensity:.32,update,dispose(){sun.shadow.dispose();sky.dispose()}};
 }

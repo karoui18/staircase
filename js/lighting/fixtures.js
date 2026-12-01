@@ -59,7 +59,9 @@ export function createFixtures(T){
    const s=slots[i],f=layout[i];s.spot.visible=!!f;s.target.visible=!!f;s.body.visible=!!f&&showFixtures;
    if(!f)continue;
    s.spot.name=f.name;s.spot.position.set(f.x,f.y-.02,f.z);s.target.position.set(f.x,.2,f.z);
-   s.spot.color.setHex(colour);s.spot.power=f.lm*artificial;s.spot.castShadow=!!f.shadow&&artificial>0;
+   s.spot.color.setHex(colour);// The proposed lumen labels are reference fixture sizes, not calibrated lux.
+   // Scale luminous power to the renderer's exposure convention to prevent clipping.
+   s.spot.power=f.lm*artificial*.055;s.spot.castShadow=!!f.shadow&&artificial>0;
    s.body.position.set(f.x,f.y,f.z);s.trim.scale.set(f.pendant?2.5:1,f.pendant?3:1,f.pendant?2.5:1);
    s.diffuser.position.y=f.pendant?-.025:-.010;s.diffuser.scale.set(f.pendant?2.2:1,1,f.pendant?2.2:1);
    s.diffuser.material.emissive.setHex(colour);s.diffuser.material.emissiveIntensity=artificial*2;
@@ -81,7 +83,7 @@ export function createFixtures(T){
   for(let i=0;i<strips.length;i++){
    const {light,lens}=strips[i],f=specs[i];light.visible=lens.visible=!!f;
    if(!f)continue;
-   light.width=f.w;light.color.setHex(colour);light.position.set(f.x,f.y-.009,f.z);light.rotation.set(-Math.PI/2,0,f.rotation);light.intensity=f.power*artificial;
+   light.width=f.w;light.color.setHex(colour);light.position.set(f.x,f.y-.009,f.z);light.rotation.set(-Math.PI/2,0,f.rotation);light.intensity=f.power*artificial*.50;
    lens.position.set(f.x,f.y,f.z);lens.rotation.y=-f.rotation;lens.scale.x=f.w;lens.material.emissive.setHex(colour);lens.material.emissiveIntensity=2.5*artificial;
   }
  }
