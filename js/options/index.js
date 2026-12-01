@@ -1,4 +1,6 @@
 import {buildA} from './A.js';
+import {state} from '../core.js';
+import {applyFinish,furnitureMaterial} from '../materials/finishes.js';
 import {buildB} from './B.js';
 import {buildC} from './C.js';
 import {buildD} from './D.js';
@@ -13,7 +15,7 @@ const designs=[
 {id:'F',title:'Rounded hybrid',short:'6 drawers + curved column',use:'Shoes · tools · linen · open niche · full-height storage',widths:[450,450,470,600],radius:300}
 ];
 const builders={A:buildA,B:buildB,C:buildC,D:buildD,E:buildE,F:buildF};
-function buildFurniture(id,r,niche){const f=builders[id];if(!f)throw Error('Unknown option '+id);f(r,niche)}
+function buildFurniture(id,r,niche){const f=builders[id];if(!f)throw Error('Unknown option '+id);const palette=applyFinish(),start=state.objects.length;f(r,niche);for(let i=start;i<state.objects.length;i++){const o=state.objects[i];o.mat=furnitureMaterial(o.mat,palette)}}
 // Closed modeled right-column depths, including rear offset and hardware allowance.
 function rightDepth(id){return .82}
 

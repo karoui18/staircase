@@ -27,11 +27,11 @@ function cabinet(x,w,d,lo,hi,mat='wood',handle=true){
 function openShelves(x,w,d,lo,hi,levels){
  const top=fn(hi),t=.018;
  if(Math.min(top(x),top(x+w))<lo+t)return;
- prism(rect(x,w,0,t),lo,hi,'wood');
- prism(rect(x,t,t,d-t),lo,hi,'wood');prism(rect(x+w-t,t,t,d-t),lo,hi,'wood');
+ prism(rect(x,w,0,t),lo,hi,'accentWood');
+ prism(rect(x,t,t,d-t),lo,hi,'accentWood');prism(rect(x+w-t,t,t,d-t),lo,hi,'accentWood');
  // Top fits between side/back panels instead of overlapping their outer faces.
- prism(rect(x+t,w-2*t,t,d-t),a=>Math.max(lo,top(a)-t),hi,'wood');
- for(let i=0;i<levels;i++){const y=lo+i*(Math.min(top(x),top(x+w))-lo)/levels;box(x+t,y,t,w-2*t,t,d-t,'wood')}
+ prism(rect(x+t,w-2*t,t,d-t),a=>Math.max(lo,top(a)-t),hi,'accentWood');
+ for(let i=0;i<levels;i++){const y=lo+i*(Math.min(top(x),top(x+w))-lo)/levels;box(x+t,y,t,w-2*t,t,d-t,'accentWood')}
 }
 function drawers(x,w,d,lo,hi,count){
  const top=fn(hi),bottom=lo+.05,flat=Math.min(top(x),top(x+w)),step=(flat-bottom)/count,t=.018;
@@ -56,7 +56,7 @@ function drawers(x,w,d,lo,hi,count){
 }
 function base(widths,upperDepth=.45,niche=false){
  let x=0;for(const w of widths){drawers(x,w,.82,0,.587,2);x+=w}
- box(0,.587,0,x,.033,.82,'wood');
+ box(0,.587,0,x,.033,.82,'accentWood');
  let a=0;
  widths.forEach((w,i)=>{
   if(niche&&i===widths.length-1){
@@ -71,7 +71,7 @@ function base(widths,upperDepth=.45,niche=false){
 function bench(x,w,d){
  openShelves(x,w,d,0,.41,2);
  box(x,.41,0,w,.04,d,'fabric');
- prism(rect(x,w,0,.022),.45,H,'wood');
+ prism(rect(x,w,0,.022),.45,H,'accentWood');
  for(let q=x+.025;q<x+w-.015;q+=.055)prism(rect(q,.012,.022,.008),.45,H,'tread');
  for(const f of [.38,.64,.85]){const q=x+w*f,y=Math.min(1.34,H(q)-.12);box(q-.012,y,.032,.024,.025,.035,'dark')}
 }

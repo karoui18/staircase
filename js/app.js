@@ -2,6 +2,7 @@ import {$,stage,status,state,opened,parts,radii} from './core.js';
 import {designs} from './options/index.js';
 import {build} from './room.js';
 import {svgRender,thumbnail} from './vector.js';
+import {currentFinish} from './materials/finishes.js';
 import {createRenderer} from './renderer.js';
 function updateSidebar(){
  for(const d of designs){
@@ -9,7 +10,7 @@ function updateSidebar(){
   b.querySelector('.snapshot').innerHTML=thumbnail(d.id,(radii[d.id]||0)/1000,$('niche').checked);
  }
  const d=designs.find(d=>d.id===state.active);
- $('selectionKicker').textContent='Option '+d.id+' / '+designs.length;$('activeSummary').textContent=d.title;$('activeUse').textContent=d.use;$('materialDot').style.background=$('finish').value==='walnut'?'#846043':$('finish').value==='white'?'#eeeae1':'#c4a47b';
+ $('selectionKicker').textContent='Option '+d.id+' / '+designs.length;$('activeSummary').textContent=d.title;$('activeUse').textContent=d.use;const finish=currentFinish();$('materialDot').style.background=finish.mode==='mixed'?'linear-gradient(90deg, '+finish.swatch+' 0 50%, '+finish.wood+' 50% 100%)':finish.swatch;
 }
 function selectOption(id){
  state.active=id;const d=designs.find(d=>d.id===id);

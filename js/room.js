@@ -1,11 +1,11 @@
-import {$,val,state,parts,colors,box,segment,registerPart} from './core.js';
+import {$,val,state,parts,box,segment,registerPart} from './core.js';
 import {architecture,stairEnd,stairMaterials,buildPhotoStair,sectionStair,buildUpperStructure} from './staircase.js';
 import {doorGeometry,addPaneledDoor,addWC,wcOpening} from './doors.js';
 import {extendedContext,groundBounds,groundWCBounds,buildGroundFloor} from './ground-floor.js';
 import {buildFurniture,rightDepth} from './options/index.js';
 function build(){state.objects=[];state.marks=[];parts.clear();const r=val('radius'),corr=val('corridor'),gap=val('gap'),dw=val('doorWidth'),theta=+ $('swing').value*Math.PI/180,wc=val('wc'),opp=.82+corr,dx=1.97+gap,dr=dx+dw;
 for(const id of ['radius','corridor','doorWidth','gap','wc','stairWidth','projection','wcWidth'])$(id+'V').value=$(id).value+' mm';$('swingV').value=$('swing').value+'°';
-const f=$('finish').value;colors.wood=f==='walnut'?'#846043':'#c9b492';colors.paint=f==='white'?'#eeeae1':f==='walnut'?'#75685c':'#a7a49c';
+
 if(!$('stairOnly').checked)buildFurniture(state.active,r,$('niche').checked);
 if($('stairs').checked){
  const top=$('view').value==='top',sd=val('stairWidth');

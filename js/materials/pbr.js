@@ -62,9 +62,9 @@ export function createPBRMaterials(T,renderer,colors){
  const materials={};
  for(const k of Object.keys(colors)){
   let cfg={color:colors[k],roughness:.72};
-  if(['wood','tread','landing',...stairMaterials].includes(k))cfg={...cfg,...oakCfg,roughness:1};
+  if(['wood','furnitureWood','tread','landing',...stairMaterials].includes(k))cfg={...cfg,...oakCfg,roughness:1};
   else if(['wall','ceiling','slabEdge'].includes(k))cfg={...cfg,roughness:1,roughnessMap:plaster.rough,normalMap:plaster.normal,normalScale:new T.Vector2(.20,.20)};
-  else if(['paint','door','doorPanel','frame','skirting'].includes(k))cfg={...cfg,roughness:1,roughnessMap:lacquer.rough,normalMap:lacquer.normal,normalScale:new T.Vector2(.13,.13),clearcoat:.12,clearcoatRoughness:.36};
+  else if(['paint','furniturePaint','door','doorPanel','frame','skirting'].includes(k))cfg={...cfg,roughness:1,roughnessMap:lacquer.rough,normalMap:lacquer.normal,normalScale:new T.Vector2(.13,.13),clearcoat:.12,clearcoatRoughness:.36};
   else if(k==='metal')cfg={...cfg,roughness:1,metalness:1,roughnessMap:metal.rough,normalMap:metal.normal,normalScale:new T.Vector2(.22,.22)};
   else if(k==='roomTile')cfg={...cfg,roughness:1,roughnessMap:tile.rough,normalMap:tile.normal,normalScale:new T.Vector2(.12,.12),clearcoat:.20,clearcoatRoughness:.25};
   else if(k==='floor')cfg={...cfg,color:'#89623d',roughness:.76};
@@ -82,7 +82,7 @@ export function createPBRMaterials(T,renderer,colors){
 export function applyMaterialUV(g,o){
  const uv=g.attributes.uv,p=g.attributes.position,n=g.attributes.normal;
  if(!uv||!n)return;
- const wood=['wood','tread','landing',...stairMaterials].includes(o.mat),xs=o.pts.map(q=>q[0]),zs=o.pts.map(q=>q[1]);
+ const wood=['wood','furnitureWood','tread','landing',...stairMaterials].includes(o.mat),xs=o.pts.map(q=>q[0]),zs=o.pts.map(q=>q[1]);
  const lower=Math.max(...xs)-Math.min(...xs)<Math.max(...zs)-Math.min(...zs);
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);
