@@ -70,6 +70,7 @@ export function createFixtures(T){
   const specs=[];
   if(room&&extendedContext()) {const b=groundBounds();specs.push({x:b.maxX-.32,y:1.38,z:b.minZ+4.25,w:.52,rotation:Math.PI/2,power:4});}
   if($('furnitureLED').checked&&!$('stairOnly').checked){
+   specs.push(...state.conceptLEDs.slice(0,Math.max(0,4-specs.length)));
    if(state.active==='F'&&$('niche').checked)specs.push({x:1.135,y:H(.92)-.055,z:.365,w:.40,rotation:0,power:6});
    if(state.active==='D'||state.active==='E'){const x=state.active==='D'?1.51:1.035;specs.push({x,y:Math.min(H(x-.25)-.05,1.25),z:.14,w:.46,rotation:0,power:4});}
    for(const [key] of parts){

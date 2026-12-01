@@ -1,0 +1,5 @@
+# Six new design concepts G–L
+
+Independent bespoke concepts applying the [Interior Design Expert](https://github.com/curiositech/some_claude_skills/blob/main/.claude/skills/interior-design-expert/SKILL.md) guidance on traffic flow, furniture proportions, Scandinavian/Japandi negative space, and layered lighting. The [MeltFlex article](https://www.meltflexai.com/blog/claude-skills-interior-design) also describes API-powered visualization; no paid service was called and no private photographs were sent to it. Geometry is our own parametric implementation.
+
+G recessed gallery; H arrival station; I raised Japandi console; J sliding pantry racks; K asymmetric library; L shallow rounded return. All use the measured 1970 mm width and <=820 mm depth. A–F stay unchanged. All new designs support editable copies. Use the existing workbench and PBR lighting. The primary hallway target in the skill is roughly 900–1200 mm, not a local code determination. Storage and swept clearance estimates are advisory. Verify support, head clearance, slide loads, anchoring and curved hinges with a maker.

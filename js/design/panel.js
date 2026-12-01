@@ -10,8 +10,8 @@ function field(label,id,value,min,max){const l=document.createElement('label');l
 export function syncDesignPanel(){
  const d=designs.find(d=>d.id===state.active),s=activeStudy(),form=$('studyFields');
  $('studyBadge').textContent=s?'Editable study of '+d.id:'Original '+d.id+' preserved';
- $('studyCopy').disabled=!!s;$('studyReset').disabled=!s;$('studyError').textContent='';
- if(d.radius){const max=s?Math.min(s.widths.at(-1),s.depth):(d.id==='E'?550:600);$('radius').max=max;$('radius').value=Math.min(max,s?s.radius:radii[d.id]);}
+ $('designPrinciple').textContent=d.principle||'Original bespoke layout';$('studyCopy').disabled=!!s;$('studyReset').disabled=!s;$('studyError').textContent='';
+ if(d.radius){const max=s?Math.min(s.widths.at(-1),d.id==='L'?s.upperDepth:s.depth):(d.id==='L'?Math.min(d.widths.at(-1),d.upperDepth):d.id==='E'?550:600);$('radius').max=max;$('radius').value=Math.min(max,s?s.radius:radii[d.id]);}
  form.replaceChildren();if(!s){form.classList.add('hidden');return}
  form.classList.remove('hidden');
  s.widths.forEach((w,i)=>form.append(field('Module '+(i+1)+' width (mm)','studyW'+i,w,250,1100)));
@@ -35,7 +35,7 @@ export function initDesignPanel(refresh){
   e.preventDefault();const d=designs.find(d=>d.id===state.active),n=d.widths.length;
   const s={widths:Array.from({length:n},(_,i)=>Number($('studyW'+i).value)),depth:Number($('studyD').value),upperDepth:Number($('studyU').value),drawers:Number($('studyN').value),shelves:Number($('studyS').value),radius:activeStudy().radius};
   if(!validateStudy(s,n)){$('studyError').textContent='Module widths must total 1970 mm. Upper depth cannot exceed cabinet depth; check the input ranges.';return}
-  $('studyError').textContent='';s.radius=Math.min(s.radius,s.depth,s.widths.at(-1));studies.set(d.id,s);resetOpen();syncDesignPanel();refreshScene();
+  $('studyError').textContent='';s.radius=Math.min(s.radius,d.id==='L'?s.upperDepth:s.depth,s.widths.at(-1));studies.set(d.id,s);resetOpen();syncDesignPanel();refreshScene();
  };
  $('analyzeDesign').onclick=()=>{
   const r=analyze(),out=$('designAudit');out.replaceChildren();

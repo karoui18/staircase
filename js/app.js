@@ -17,11 +17,12 @@ function updateSidebar(){
 }
 function selectOption(id){
  state.active=id;const d=designs.find(d=>d.id===id);
- $('radius').disabled=!d.radius;$('radius').max=id==='E'?550:600;$('radius').value=d.radius?radii[id]:0;
+ $('radius').disabled=!d.radius;$('radius').max=id==='L'?420:id==='E'?550:600;$('radius').value=d.radius?radii[id]:0;
  $('niche').disabled=id!=='F';$('finish').disabled=false;syncDesignPanel();refresh();updateSidebar();
 }
 function initSidebar(){
- $('optionList').innerHTML=designs.map(d=>'<button type="button" class="option-card" id="opt'+d.id+'" aria-pressed="false"><span class="snapshot"></span><span class="option-text"><span class="option-index">OPTION '+d.id+'</span><strong>'+d.title+'</strong><small>'+d.short+'</small></span></button>').join('');
+ $('layoutCount').textContent=designs.length+' layouts';
+ $('optionList').innerHTML=designs.map(d=>(d.id==='A'||d.id==='G'?'<div class="design-group-label">'+(d.id==='A'?'Original designs A–F':'New concepts G–L')+'</div>':'')+'<button type="button" class="option-card" id="opt'+d.id+'" aria-pressed="false"><span class="snapshot"></span><span class="option-text"><span class="option-index">OPTION '+d.id+'</span><strong>'+d.title+'</strong><small>'+d.short+'</small></span></button>').join('');
  for(const d of designs)$('opt'+d.id).addEventListener('click',()=>selectOption(d.id));
 }
 function render(interactive=false){if(state.three)state.three.draw(interactive===true);else svgRender()}
@@ -90,7 +91,7 @@ window.addEventListener('load',()=>{
  if(typeof window.Collapse==='function'||window.FlowbiteInstances?.getInstance?.('Collapse','roomFields'))return;
  $('roomToggle').addEventListener('click',()=>{const open=$('roomToggle').getAttribute('aria-expanded')==='true';$('roomToggle').setAttribute('aria-expanded',String(!open));$('roomFields').classList.toggle('hidden',open)});
 },{once:true});
-for(const id of ['stairs','room','groundFloor','ceiling','cutaway','fullPlan','stairOnly','corridor','doorWidth','gap','wc','stairWidth','doorDirection','projection','wcWidth','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const [id,key] of [['swing','bedroom'],['wcSwing','wc']])$(id).addEventListener('input',()=>{cancelMotion(key);refresh()});for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(state.active==='E'||state.active==='F'){const study=activeStudy();if(study)study.radius=+$('radius').value;else radii[state.active]=+$('radius').value;}refresh();updateSidebar()});initSidebar();initDesignPanel(()=>{refresh();updateSidebar()});new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
+for(const id of ['stairs','room','groundFloor','ceiling','cutaway','fullPlan','stairOnly','corridor','doorWidth','gap','wc','stairWidth','doorDirection','projection','wcWidth','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const [id,key] of [['swing','bedroom'],['wcSwing','wc']])$(id).addEventListener('input',()=>{cancelMotion(key);refresh()});for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(designs.find(d=>d.id===state.active)?.radius){const study=activeStudy();if(study)study.radius=+$('radius').value;else radii[state.active]=+$('radius').value;}refresh();updateSidebar()});initSidebar();initDesignPanel(()=>{refresh();updateSidebar()});new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
 
 $('lightingMode').addEventListener('change',()=>{
  const mode=$('lightingMode').value,rt=mode==='rt';

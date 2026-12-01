@@ -101,3 +101,7 @@ The proposed fixture lumen values are reference ratings; renderer power is scale
 ## Design workbench
 
 The original A–F option builders remain available; session-local editable copies use `js/design/study.js`. The workbench estimates clear storage volume, modeled closed/current passage, and potential interference at 12 opening increments using footprint and local height screening. Exports: concept SVG, DXF closed-plan outlines (mm), panel bounding inventory CSV and study JSON. These are design-study outputs, not fabrication-certified drawings. See `docs/design-workflow.md` for design and maker verification rules. Existing geometry, materials and rendering modes are unchanged for original options.
+
+## Expanded design collection
+
+Options G–L are six new bespoke concepts; A–F remain the original reference builders. New concepts are defined in `js/options/concepts.js`, including proposed localized LED accents and the tall sliding rack. All support editable copies and design-workbench metrics/exports. See `docs/new-concepts.md` for design rationale and limitations.
