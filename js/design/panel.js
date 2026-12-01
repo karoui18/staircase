@@ -1,20 +1,21 @@
-import {$,state,opened} from '../core.js';
+import {$,state,opened,parts,radii} from '../core.js';
 import {designs} from '../options/index.js';
 import {studies,makeStudy,validateStudy,activeStudy} from './study.js';
 import {clearance,storageSummary,analyze} from './analysis.js';
 import {exportPanels,exportSVG,exportDXF,exportStudy} from './export.js';
 import {cancelMotion} from '../motion.js';
 let refreshScene=()=>{};
-function resetOpen(){for(const key of opened)cancelMotion(key);opened.clear()}
+function resetOpen(){for(const key of new Set([...opened,...parts.keys()]))if(key.includes(':'))cancelMotion(key);opened.clear()}
 function field(label,id,value,min,max){const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type='number';i.id=id;i.value=value;i.min=min;i.max=max;i.step=1;i.required=true;l.append(i);return l}
 export function syncDesignPanel(){
  const d=designs.find(d=>d.id===state.active),s=activeStudy(),form=$('studyFields');
  $('studyBadge').textContent=s?'Editable study of '+d.id:'Original '+d.id+' preserved';
- $('studyCopy').disabled=!!s;$('studyReset').disabled=!s;
+ $('studyCopy').disabled=!!s;$('studyReset').disabled=!s;$('studyError').textContent='';
+ if(d.radius){const max=s?Math.min(s.widths.at(-1),s.depth):(d.id==='E'?550:600);$('radius').max=max;$('radius').value=Math.min(max,s?s.radius:radii[d.id]);}
  form.replaceChildren();if(!s){form.classList.add('hidden');return}
  form.classList.remove('hidden');
  s.widths.forEach((w,i)=>form.append(field('Module '+(i+1)+' width (mm)','studyW'+i,w,250,1100)));
- form.append(field('Cabinet depth (mm)','studyD',s.depth,450,820),field('Upper depth (mm)','studyU',s.upperDepth,250,820),field('Drawers per bank','studyN',s.drawers,1,3),field('Shelves per cupboard','studyS',s.shelves,1,5));
+ form.append(field('Cabinet depth (mm)','studyD',s.depth,450,820),field('Upper depth (mm)','studyU',s.upperDepth,250,820),field('Drawers per bank','studyN',s.drawers,1,3),field('Shelves (0 = original)','studyS',s.shelves,0,5));
  const btn=document.createElement('button');btn.className='quiet-btn';btn.type='submit';btn.textContent='Apply to copy';form.append(btn);
 }
 export function updateDesignMetrics(){
@@ -32,9 +33,9 @@ export function initDesignPanel(refresh){
  $('studyReset').onclick=()=>{studies.delete(state.active);resetOpen();syncDesignPanel();refreshScene()};
  $('studyFields').onsubmit=e=>{
   e.preventDefault();const d=designs.find(d=>d.id===state.active),n=d.widths.length;
-  const s={widths:Array.from({length:n},(_,i)=>Number($('studyW'+i).value)),depth:Number($('studyD').value),upperDepth:Number($('studyU').value),drawers:Number($('studyN').value),shelves:Number($('studyS').value)};
+  const s={widths:Array.from({length:n},(_,i)=>Number($('studyW'+i).value)),depth:Number($('studyD').value),upperDepth:Number($('studyU').value),drawers:Number($('studyN').value),shelves:Number($('studyS').value),radius:activeStudy().radius};
   if(!validateStudy(s,n)){$('studyError').textContent='Module widths must total 1970 mm. Upper depth cannot exceed cabinet depth; check the input ranges.';return}
-  $('studyError').textContent='';studies.set(d.id,s);resetOpen();refreshScene();
+  $('studyError').textContent='';s.radius=Math.min(s.radius,s.depth,s.widths.at(-1));studies.set(d.id,s);resetOpen();syncDesignPanel();refreshScene();
  };
  $('analyzeDesign').onclick=()=>{
   const r=analyze(),out=$('designAudit');out.replaceChildren();

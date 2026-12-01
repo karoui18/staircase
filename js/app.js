@@ -6,6 +6,7 @@ import {currentFinish} from './materials/finishes.js';
 import {createRenderer} from './renderer.js';
 import {animateParts,cancelMotion} from './motion.js';
 import {initDesignPanel,syncDesignPanel,updateDesignMetrics} from './design/panel.js';
+import {activeStudy} from './design/study.js';
 function updateSidebar(){
  for(const d of designs){
   const b=$('opt'+d.id);b.setAttribute('aria-pressed',String(d.id===state.active));
@@ -89,7 +90,7 @@ window.addEventListener('load',()=>{
  if(typeof window.Collapse==='function'||window.FlowbiteInstances?.getInstance?.('Collapse','roomFields'))return;
  $('roomToggle').addEventListener('click',()=>{const open=$('roomToggle').getAttribute('aria-expanded')==='true';$('roomToggle').setAttribute('aria-expanded',String(!open));$('roomFields').classList.toggle('hidden',open)});
 },{once:true});
-for(const id of ['stairs','room','groundFloor','ceiling','cutaway','fullPlan','stairOnly','corridor','doorWidth','gap','wc','stairWidth','doorDirection','projection','wcWidth','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const [id,key] of [['swing','bedroom'],['wcSwing','wc']])$(id).addEventListener('input',()=>{cancelMotion(key);refresh()});for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(state.active==='E'||state.active==='F')radii[state.active]=+$('radius').value;refresh();updateSidebar()});initSidebar();initDesignPanel(()=>{refresh();updateSidebar()});new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
+for(const id of ['stairs','room','groundFloor','ceiling','cutaway','fullPlan','stairOnly','corridor','doorWidth','gap','wc','stairWidth','doorDirection','projection','wcWidth','wcHinge','wcDirection'])$(id).addEventListener('input',refresh);for(const [id,key] of [['swing','bedroom'],['wcSwing','wc']])$(id).addEventListener('input',()=>{cancelMotion(key);refresh()});for(const id of ['finish','niche'])$(id).addEventListener('input',()=>{refresh();updateSidebar()});$('radius').addEventListener('input',()=>{if(state.active==='E'||state.active==='F'){const study=activeStudy();if(study)study.radius=+$('radius').value;else radii[state.active]=+$('radius').value;}refresh();updateSidebar()});initSidebar();initDesignPanel(()=>{refresh();updateSidebar()});new ResizeObserver(render).observe(stage);selectOption('F');status.textContent='Preparing 3D rendering · Vector preview active';
 
 $('lightingMode').addEventListener('change',()=>{
  const mode=$('lightingMode').value,rt=mode==='rt';
