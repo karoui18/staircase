@@ -23,6 +23,7 @@ export function slideMotion(key,distance,at=motionValue(key)){return {key,kind:'
 export function relativeTransform(m,pose=motionValue(m.key)){
  const delta=pose-m.at;
  if(m.kind==='slide')return {x:0,z:delta*m.distance,angle:0};
+ if(m.kind==='slideX')return {x:delta*m.distance,z:0,angle:0};
  const a=m.radians*delta,c=Math.cos(a),s=Math.sin(a);
  return {x:m.x-c*m.x+s*m.z,z:m.z-s*m.x-c*m.z,angle:-a};
 }

@@ -59,12 +59,16 @@ export function createPBRMaterials(T,renderer,colors){
  const physical=(cfg)=>new T.MeshPhysicalMaterial({metalness:0,roughness:1,ior:1.48,...cfg});
  const oakCfg={map:oak.albedo,normalMap:oak.normal,roughnessMap:oak.rough,normalScale:new T.Vector2(.42,.42),clearcoat:.13,clearcoatRoughness:.44};
  const boardMaterial=physical({...oakCfg,color:0xffffff,vertexColors:true,clearcoat:.24,clearcoatRoughness:.32,normalScale:new T.Vector2(.38,.38)});
+ const weave=document.createElement('canvas');weave.width=weave.height=128;const ctx=weave.getContext('2d');ctx.fillStyle='#695b45';ctx.fillRect(0,0,128,128);
+ for(let y=0;y<128;y+=16)for(let x=0;x<128;x+=16){ctx.fillStyle='#ead4ad';ctx.fillRect(x+2,y,7,16);ctx.fillStyle='#c9a779';ctx.fillRect(x,y+3,16,6);ctx.fillStyle='#f0ddba';if((x+y)%32===0)ctx.fillRect(x+2,y+2,7,8)}
+ const caneMap=new T.CanvasTexture(weave);caneMap.colorSpace=T.SRGBColorSpace;caneMap.wrapS=caneMap.wrapT=T.RepeatWrapping;
  const materials={};
  for(const k of Object.keys(colors)){
   let cfg={color:colors[k],roughness:.72};
   if(['wood','furnitureWood','tread','landing',...stairMaterials].includes(k))cfg={...cfg,...oakCfg,roughness:1};
   else if(['wall','ceiling','slabEdge'].includes(k))cfg={...cfg,roughness:1,roughnessMap:plaster.rough,normalMap:plaster.normal,normalScale:new T.Vector2(.20,.20)};
-  else if(['paint','furniturePaint','door','doorPanel','frame','skirting'].includes(k))cfg={...cfg,roughness:1,roughnessMap:lacquer.rough,normalMap:lacquer.normal,normalScale:new T.Vector2(.13,.13),clearcoat:.12,clearcoatRoughness:.36};
+  else if(['paint','furniturePaint','furnitureInset','door','doorPanel','frame','skirting'].includes(k))cfg={...cfg,roughness:1,roughnessMap:lacquer.rough,normalMap:lacquer.normal,normalScale:new T.Vector2(.13,.13),clearcoat:.12,clearcoatRoughness:.36};
+  else if(k==='cane')cfg={...cfg,map:caneMap,roughness:.88};
   else if(k==='metal')cfg={...cfg,roughness:1,metalness:1,roughnessMap:metal.rough,normalMap:metal.normal,normalScale:new T.Vector2(.22,.22)};
   else if(k==='roomTile')cfg={...cfg,roughness:1,roughnessMap:tile.rough,normalMap:tile.normal,normalScale:new T.Vector2(.12,.12),clearcoat:.20,clearcoatRoughness:.25};
   else if(k==='glass')cfg={...cfg,color:colors[k],roughness:.12,ior:1.50,transparent:true,opacity:.085,depthWrite:false,clearcoat:1,clearcoatRoughness:.10};
@@ -89,7 +93,7 @@ export function applyMaterialUV(g,o){
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);
   if(!wood){
-   const scale=o.mat==='metal'?.055:.30;
+   const scale=o.mat==='metal'?.055:o.mat==='cane'?.064:.30;
    if(Math.abs(ny)>.6)uv.setXY(i,x/scale,z/scale);
    else if(Math.abs(nx)>.6)uv.setXY(i,z/scale,y/scale);
    else uv.setXY(i,x/scale,y/scale);

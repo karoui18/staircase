@@ -11,7 +11,8 @@ function field(label,id,value,min,max){const l=document.createElement('label');l
 export function syncDesignPanel(){
  const d=designs.find(d=>d.id===state.active),s=activeStudy(),form=$('studyFields');
  $('studyBadge').textContent=s?'Editable study of '+d.id:'Original '+d.id+' preserved';
- $('designPrinciple').textContent=d.principle||'Original bespoke layout';$('studyCopy').disabled=!!s;$('studyReset').disabled=!s;$('studyError').textContent='';
+ $('designPrinciple').textContent=d.principle||'Original bespoke layout';
+ const link=$('inspirationSource');link.hidden=!d.source;if(d.source)link.href=d.source; const finish=$('inspirationFinish');finish.hidden=!d.finish;if(d.finish)finish.onclick=()=>{$('finish').value=d.finish;$('finish').dispatchEvent(new Event('input',{bubbles:true}))};$('studyCopy').disabled=!!s;$('studyReset').disabled=!s;$('studyError').textContent='';
  if(d.radius){const max=s?Math.min(s.widths.at(-1),d.id==='L'?s.upperDepth:s.depth):(d.id==='L'?Math.min(d.widths.at(-1),d.upperDepth):d.id==='E'?550:600);$('radius').max=max;$('radius').value=Math.min(max,s?s.radius:radii[d.id]);}
  form.replaceChildren();if(!s){form.classList.add('hidden');return}
  form.classList.remove('hidden');
@@ -23,7 +24,7 @@ export function updateDesignMetrics(){
  const c=clearance(),s=storageSummary();
  $('designClearance').textContent=c?c.closed+' mm closed / '+c.current+' mm current':'Furniture hidden';
  $('designVolume').textContent=c?s.total+' L estimated':'—';
- $('switchClearance').textContent=state.active==='M'&&c?'Modeled width: '+mEffectiveWidth()+' mm · switch clearance: '+(switchLeft()-mEffectiveWidth())+' mm. Verify actual switch position on site.':'';
+ $('switchClearance').textContent=(state.active==='M'||designs.find(d=>d.id===state.active)?.inspiration)&&c?'Modeled width: '+mEffectiveWidth()+' mm · switch clearance: '+(switchLeft()-mEffectiveWidth())+' mm. Verify actual switch position on site.':'';
  $('designBreakdown').textContent=Object.entries(s.groups).filter(([,v])=>v>0).map(([k,v])=>k+': '+Math.round(v)+' L').join(' · ');
  $('designAudit').textContent='Run sweep analysis after changing the design or door position.';
  $('designAudit').classList.remove('audit-warning');
@@ -36,7 +37,7 @@ export function initDesignPanel(refresh){
  $('studyFields').onsubmit=e=>{
   e.preventDefault();const d=designs.find(d=>d.id===state.active),n=d.widths.length;
   const s={widths:Array.from({length:n},(_,i)=>Number($('studyW'+i).value)),depth:Number($('studyD').value),upperDepth:d.id==='M'?Number($('studyD').value):Number($('studyU').value),drawers:Number($('studyN').value),shelves:Number($('studyS').value),radius:activeStudy().radius};
-  if(!validateStudy(s,n,d.id)){$('studyError').textContent='Module widths must total '+(d.id==='M'?1840:1970)+' mm. Upper depth cannot exceed cabinet depth; check the input ranges.';return}
+  if(!validateStudy(s,n,d.id)){$('studyError').textContent='Module widths must total '+(d.id==='M'||d.inspiration?1840:1970)+' mm. Upper depth cannot exceed cabinet depth; check the input ranges.';return}
   $('studyError').textContent='';s.radius=Math.min(s.radius,d.id==='L'?s.upperDepth:s.depth,s.widths.at(-1));studies.set(d.id,s);resetOpen();syncDesignPanel();refreshScene();
  };
  $('analyzeDesign').onclick=()=>{

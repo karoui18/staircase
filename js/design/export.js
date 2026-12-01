@@ -6,7 +6,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 const prefix=()=> 'staircase-'+state.active+(activeStudy()?'-study':'');
 export function panelRows(){
- return closedFurniture().filter(p=>['furnitureWood','furniturePaint','tread'].includes(p.o.mat)).map((p,i)=>{
+ return closedFurniture().filter(p=>['furnitureWood','furniturePaint','furnitureInset','cane','tread'].includes(p.o.mat)).map((p,i)=>{
   const xs=p.pts.map(q=>q[0]),zs=p.pts.map(q=>q[1]);
   const heights=p.pts.map(q=>{const h=p.height(q);return h[1]-h[0]});
   const w=mm(Math.max(...xs)-Math.min(...xs)),d=mm(Math.max(...zs)-Math.min(...zs)),h=mm(p.hi-p.lo);
@@ -20,7 +20,7 @@ export function exportPanels(){
  download(prefix()+'-panel-inventory.csv',[header.map(csv).join(','),...panelRows().map(r=>Object.values(r).map(csv).join(','))].join('\r\n'),'text/csv;charset=utf-8');
 }
 export function exportSVG(){
- const all=closedFurniture(),width=state.active==='M'?Math.max(...all.map(p=>mm(p.maxX))):1970,depth=Math.max(820,...all.map(p=>mm(p.maxZ))),x0=70,y0=2150,z0=2320,end=x0+width;
+ const all=closedFurniture(),width=all.length?Math.max(...all.map(p=>mm(p.maxX))):1970,depth=Math.max(820,...all.map(p=>mm(p.maxZ))),x0=70,y0=2150,z0=2320,end=x0+width;
  const fill=p=>colors[p.o.mat]||'#aaa',poly=(pts,f)=>'<polygon points="'+pts.map(q=>q.join(',')).join(' ')+'" fill="'+f+'" fill-opacity=".72" stroke="#334155" stroke-width="1.5"/>';
  let markup='<svg xmlns="http://www.w3.org/2000/svg" width="2110mm" height="'+(z0+depth+100)+'mm" viewBox="0 0 2110 '+(z0+depth+100)+'"><rect width="100%" height="100%" fill="white"/><g font-family="sans-serif" font-size="24" fill="#24332b"><text x="70" y="36">Option '+esc(state.active)+(activeStudy()?' - editable study':' - original')+' | Concept drawing, mm</text>';
  const sorted=all.slice().sort((a,b)=>a.maxZ-b.maxZ);

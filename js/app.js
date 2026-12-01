@@ -16,13 +16,13 @@ function updateSidebar(){
  $('selectionKicker').textContent='Option '+d.id+' / '+designs.length;$('activeSummary').textContent=d.title;$('activeUse').textContent=d.use;const finish=currentFinish();$('materialDot').style.background=finish.mode==='mixed'?'linear-gradient(90deg, '+finish.swatch+' 0 50%, '+finish.wood+' 50% 100%)':finish.swatch;
 }
 function selectOption(id){
- state.active=id;const d=designs.find(d=>d.id===id);
+ state.active=id;const d=designs.find(d=>d.id===id);if(d.finish)$('finish').value=d.finish;
  $('radius').disabled=!d.radius;$('radius').max=id==='L'?420:id==='E'?550:600;$('radius').value=d.radius?radii[id]:0;
  $('niche').disabled=id!=='F';$('finish').disabled=false;syncDesignPanel();refresh();updateSidebar();
 }
 function initSidebar(){
  $('layoutCount').textContent=designs.length+' layouts';
- $('optionList').innerHTML=designs.map(d=>(d.id==='A'||d.id==='G'||d.id==='M'?'<div class="design-group-label">'+(d.id==='A'?'Original designs A–F':d.id==='G'?'New concepts G–L':'A variation · rounded shelves')+'</div>':'')+'<button type="button" class="option-card" id="opt'+d.id+'" aria-pressed="false"><span class="snapshot"></span><span class="option-text"><span class="option-index">OPTION '+d.id+'</span><strong>'+d.title+'</strong><small>'+d.short+'</small></span></button>').join('');
+ $('optionList').innerHTML=designs.map(d=>(d.id==='A'||d.id==='G'||d.id==='M'||d.id==='N'?'<div class="design-group-label">'+(d.id==='A'?'Original designs A–F':d.id==='G'?'New concepts G–L':d.id==='M'?'A variation · rounded shelves':'Web & Pinterest inspiration · N–W')+'</div>':'')+'<button type="button" class="option-card" id="opt'+d.id+'" aria-pressed="false"><span class="snapshot"></span><span class="option-text"><span class="option-index">OPTION '+d.id+'</span><strong>'+d.title+'</strong><small>'+d.short+'</small></span></button>').join('');
  for(const d of designs)$('opt'+d.id).addEventListener('click',()=>selectOption(d.id));
 }
 function render(interactive=false){if(state.three)state.three.draw(interactive===true);else svgRender()}

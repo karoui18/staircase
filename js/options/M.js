@@ -7,7 +7,7 @@ export const mWidth=1840;
 export function switchLeft(){return 1800+Number($('gap').value||130)}
 export function mEffectiveWidth(){return Math.min(mWidth,switchLeft()-30)}
 export const mConcept={id:'M',title:'A · rounded end shelves',short:'Narrow tall cupboard · full-depth curved shelves',use:'Open storage · drawers · closed cupboard · rounded oak display',widths:[450,450,400,320,220],depth:820,upperDepth:820,drawers:3,shelves:0,principle:'Option A-inspired layout with a 320 mm cupboard and 220 mm rounded open end. Nominal width 1840 mm; retains 30 mm minimum modeled switch clearance.'};
-function roundedShelfTower(x,w,d,levels){
+export function roundedShelfTower(x,w,d,levels){
  const t=.018;
  // Open toward the corridor and right-hand door, with no solid outer side.
  // The back and left support span the depth; the shelf's front-right corner
