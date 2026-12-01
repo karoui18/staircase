@@ -7,6 +7,7 @@ import {createRenderer} from './renderer.js';
 import {animateParts,cancelMotion} from './motion.js';
 import {initDesignPanel,syncDesignPanel,updateDesignMetrics} from './design/panel.js';
 import {activeStudy} from './design/study.js';
+import {installWalk,resetWalk} from './walk.js';
 function updateSidebar(){
  for(const d of designs){
   const b=$('opt'+d.id);b.setAttribute('aria-pressed',String(d.id===state.active));
@@ -52,13 +53,14 @@ function pickAt(e){
  if(state.three)return state.three.pick(e.clientX,e.clientY);
  return document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-part]')?.getAttribute('data-part')||null;
 }
-function setView(){let v=$('view').value;if(v==='wcExit'){$('room').checked=true;$('stairOnly').checked=false;if(+$('wcSwing').value<70){cancelMotion('wc');$('wcSwing').value=85;}}if(v==='roomOverview'){$('room').checked=true;$('stairOnly').checked=false;$('groundFloor').checked=true;} $('wcCameraSettings').classList.toggle('hidden',v!=='wcExit');$('sceneHelp').textContent=v==='wcExit'?'WC exit · drag to look around · zoom adjusts field of view':'Tap doors / drawers · Drag to orbit · Pinch to zoom';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));[state.az,state.el]=v==='top'?[0,Math.PI/2-.001]:v==='front'?[0,.03]:v==='right'?[-1.05,.20]:v==='wcExit'?[0,0]:v==='roomOverview'?[-.55,.86]:[-.48,.10];state.zoom=1;refresh()}
+function setView(){let v=$('view').value;walking.stop();if(v==='wcExit'){resetWalk();$('room').checked=true;$('stairOnly').checked=false;if(+$('wcSwing').value<70){cancelMotion('wc');$('wcSwing').value=85;}}if(v==='roomOverview'){$('room').checked=true;$('stairOnly').checked=false;$('groundFloor').checked=true;} $('wcCameraSettings').classList.toggle('hidden',v!=='wcExit');$('sceneHelp').textContent=v==='wcExit'?'WC walk · WASD / ZQSD / arrows · drag or capture mouse · E to interact':'Tap doors / drawers · Drag to orbit · Pinch to zoom';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));[state.az,state.el]=v==='top'?[0,Math.PI/2-.001]:v==='front'?[0,.03]:v==='right'?[-1.05,.20]:v==='wcExit'?[0,0]:v==='roomOverview'?[-.55,.86]:[-.48,.10];state.zoom=1;refresh()}
 const setZoom=factor=>{state.zoom=Math.max(.55,Math.min(2.5,state.zoom*factor));render(true);};
-const rotate=(dx,dy)=>{if($('view').value==='wcExit'){state.az=Math.max(-1.30,Math.min(1.30,state.az-dx*.007));state.el=Math.max(-.65,Math.min(.65,state.el+dy*.007));}else{state.az=Math.max(-1.35,Math.min(1.35,state.az-dx*.009));state.el=Math.max(.02,Math.min(Math.PI/2-.001,state.el+dy*.009));}render(true);};
+const rotate=(dx,dy)=>{if($('view').value==='wcExit'){state.az=(state.az-dx*.004+Math.PI*3)%(Math.PI*2)-Math.PI;state.el=Math.max(-1.20,Math.min(1.20,state.el-dy*.004));}else{state.az=Math.max(-1.35,Math.min(1.35,state.az-dx*.009));state.el=Math.max(.02,Math.min(Math.PI/2-.001,state.el+dy*.009));}render(true);};
 const pointers=new Map();let gestureMoved=false,press=null;
 const pinchDist=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1]);};
 stage.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
+ if($('view').value==='wcExit'){stage.focus({preventScroll:true});if(walking.locked()){walkInteract();return}}
  if(!pointers.size){gestureMoved=false;press=[e.clientX,e.clientY]}
  else gestureMoved=true;
  pointers.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId)
@@ -79,8 +81,10 @@ $('partSelect').onchange=()=>{$('partToggle').textContent=partIsOpen($('partSele
 $('partToggle').onclick=()=>togglePart($('partSelect').value);
 $('closeParts').onclick=()=>{animateParts([...opened,...parts.keys(),'bedroom','wc'],()=>{opened.clear();$('swing').value=0;$('wcSwing').value=0;$('swingV').value='0°';$('wcSwingV').value='0°'},motionFrame);$('partToggle').textContent='Open'};
 stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(Math.exp(-e.deltaY*.001))},{passive:false});
-stage.addEventListener('keydown',e=>{const keys={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,20],ArrowDown:[0,-20]};if(keys[e.key]){e.preventDefault();rotate(...keys[e.key])}else if(['+','=','-'].includes(e.key)){e.preventDefault();setZoom(e.key==='-'?1/1.15:1.15)}});
-$('view').onchange=setView;for(const id of ['eyeHeight','exitStep'])$(id).addEventListener('input',()=>{const v=+$(id).value;$(id+'V').value=id==='eyeHeight'?v+' mm':v<0?(-v)+' mm inside WC':v===0?'At threshold':v+' mm into hall';render()});
+stage.addEventListener('keydown',e=>{if($('view').value==='wcExit'&&e.key.startsWith('Arrow'))return;const keys={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,20],ArrowDown:[0,-20]};if(keys[e.key]){e.preventDefault();rotate(...keys[e.key])}else if(['+','=','-'].includes(e.key)){e.preventDefault();setZoom(e.key==='-'?1/1.15:1.15)}});
+function walkInteract(){const b=stage.getBoundingClientRect(),key=pickAt({clientX:b.left+b.width/2,clientY:b.top+b.height/2});if(key)togglePart(key)}
+const walking=installWalk({render,look:rotate,interact:walkInteract});
+$('view').onchange=setView;for(const id of ['eyeHeight','exitStep'])$(id).addEventListener('input',()=>{const v=+$(id).value;if(id==='exitStep')resetWalk();$(id+'V').value=id==='eyeHeight'?v+' mm':v<0?(-v)+' mm inside WC':v===0?'At threshold':v+' mm into hall';render()});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{$('view').value=b.dataset.view;setView()}));
 $('reset').onclick=()=>{$('view').value='persp';setView()};
 $('zoomIn').onclick=()=>setZoom(1.15);$('zoomOut').onclick=()=>setZoom(1/1.15);
@@ -111,7 +115,7 @@ $('lightPreset').addEventListener('change',()=>{
  if(values){$('naturalLight').value=values[0];$('artificialLight').value=values[1];updateLightControls()}
 });
 for(const id of ['naturalLight','artificialLight'])$(id).addEventListener('input',()=>{$('lightPreset').value='custom';updateLightControls()});
-for(const id of ['lightTemperature','furnitureLED','ambientOcclusion'])$(id).addEventListener('input',updateLightControls);
+for(const id of ['lightTemperature','furnitureLED','ambientOcclusion','bakedLighting','outdoorEnvironment'])$(id).addEventListener('input',updateLightControls);
 $('giQuality').addEventListener('change',()=>state.three?.refineGI());
 $('giScale').addEventListener('change',()=>state.three?.resetGI());
 $('giExposure').addEventListener('input',()=>{$('giExposureV').value=(+$('giExposure').value/100).toFixed(2);state.three?.exposureGI()});
