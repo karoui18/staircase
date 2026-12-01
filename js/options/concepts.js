@@ -1,13 +1,15 @@
 import {H,state,rect,prism,box,partKey,registerPart,pickable} from '../core.js';
 import {motionValue,slideMotion} from '../motion.js';
 import {cabinet,openShelves,drawers,base,bench,roundedColumn} from './custom-parts.js';
+import {mConcept,buildM} from './M.js';
 export const concepts=[
  {id:'G',title:'Recessed gallery',short:'Deep base · recessed display',use:'Deep drawers · coat storage · shallow display at WC end',widths:[450,450,520,550],depth:820,upperDepth:360,drawers:2,shelves:0,principle:'Keep deep storage low and recess the tall end to open the view from the WC.'},
  {id:'H',title:'Arrival station',short:'Tall-end seating · coat hooks',use:'Shoe drawers · cleaning cupboard · seated entry at high end',widths:[400,500,450,620],depth:650,upperDepth:450,drawers:2,shelves:0,principle:'Place seating where the stair is highest, with a shallower approach to the doorway.'},
  {id:'I',title:'Floating Japandi',short:'Raised console · open wall',use:'Raised drawers · display ledge · shallow end storage',widths:[600,650,720],depth:650,upperDepth:350,drawers:2,shelves:0,principle:'Use visible floor and negative space above a low console to reduce apparent bulk.'},
  {id:'J',title:'Vertical pull-out pantry',short:'Tall sliding storage · slim end',use:'Shoe drawers · full-height pull-out racks · shallow utility cupboard',widths:[420,420,430,700],depth:650,upperDepth:400,drawers:2,shelves:0,principle:'Bring deep contents to the user on sliding racks instead of requiring a deep reach.'},
  {id:'K',title:'Asymmetric library',short:'Alternating open / closed bays',use:'Books · display · concealed drawers · shallow closed storage',widths:[420,650,450,450],depth:650,upperDepth:350,drawers:2,shelves:0,principle:'Alternate solid and open volumes, with display shelves progressively shallower toward the door.'},
- {id:'L',title:'Soft stepped return',short:'Deep drawers · slim rounded end',use:'Deep storage · staggered oak niches · curved shallow cupboard',widths:[450,450,520,550],depth:820,upperDepth:420,drawers:2,shelves:0,radius:250,principle:'Combine a stepped depth profile and rounded last column to reduce the corridor effect.'}
+ {id:'L',title:'Soft stepped return',short:'Deep drawers · slim rounded end',use:'Deep storage · staggered oak niches · curved shallow cupboard',widths:[450,450,520,550],depth:820,upperDepth:420,drawers:2,shelves:0,radius:250,principle:'Combine a stepped depth profile and rounded last column to reduce the corridor effect.'},
+ mConcept
 ];
 export const conceptById=id=>concepts.find(c=>c.id===id);
 export function conceptStudy(id,radius){const c=conceptById(id);return {widths:[...c.widths],depth:c.depth,upperDepth:c.upperDepth,drawers:c.drawers,shelves:c.shelves,radius:radius??c.radius??0}}
@@ -30,7 +32,7 @@ function tallPullout(x,w,d,s){
  if(!state.thumbnailMode)state.storage.push({type:'Pull-out rack',x,w:tw-.024,depth:td-.012,height:rackH-levels*.018,litres:Math.max(0,(tw-.024)*(td-.012)*(rackH-levels*.018)*1000)});
 }
 export function buildConcept(id,r,niche,study=null){
- const s=study||conceptStudy(id),w=s.widths.map(v=>v/1000),d=s.depth/1000,u=s.upperDepth/1000,x=w.map((_,i)=>w.slice(0,i).reduce((a,b)=>a+b,0));
+ const s=study||conceptStudy(id);if(id==='M'){buildM(s);return}const w=s.widths.map(v=>v/1000),d=s.depth/1000,u=s.upperDepth/1000,x=w.map((_,i)=>w.slice(0,i).reduce((a,b)=>a+b,0));
  const count=s.drawers,shelves=s.shelves||null,config={depth:d,count,shelves},small=Math.min(d,u+.20);
  const drawer=(i,depth,lo,hi)=>drawers(x[i],w[i],depth,lo,hi,count);
  const closed=(i,depth,lo=0,hi=H)=>cabinet(x[i],w[i],depth,lo,hi,'wood',true,shelves);

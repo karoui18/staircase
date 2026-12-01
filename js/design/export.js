@@ -20,12 +20,12 @@ export function exportPanels(){
  download(prefix()+'-panel-inventory.csv',[header.map(csv).join(','),...panelRows().map(r=>Object.values(r).map(csv).join(','))].join('\r\n'),'text/csv;charset=utf-8');
 }
 export function exportSVG(){
- const all=closedFurniture(),depth=Math.max(820,...all.map(p=>mm(p.maxZ))),x0=70,y0=2150,z0=2320;
+ const all=closedFurniture(),width=state.active==='M'?Math.max(...all.map(p=>mm(p.maxX))):1970,depth=Math.max(820,...all.map(p=>mm(p.maxZ))),x0=70,y0=2150,z0=2320,end=x0+width;
  const fill=p=>colors[p.o.mat]||'#aaa',poly=(pts,f)=>'<polygon points="'+pts.map(q=>q.join(',')).join(' ')+'" fill="'+f+'" fill-opacity=".72" stroke="#334155" stroke-width="1.5"/>';
  let markup='<svg xmlns="http://www.w3.org/2000/svg" width="2110mm" height="'+(z0+depth+100)+'mm" viewBox="0 0 2110 '+(z0+depth+100)+'"><rect width="100%" height="100%" fill="white"/><g font-family="sans-serif" font-size="24" fill="#24332b"><text x="70" y="36">Option '+esc(state.active)+(activeStudy()?' - editable study':' - original')+' | Concept drawing, mm</text>';
  const sorted=all.slice().sort((a,b)=>a.maxZ-b.maxZ);
  for(const p of sorted){const outline=p.pts.flatMap(q=>{const [lo,hi]=p.height(q);return [[x0+mm(q[0]),y0-mm(lo)],[x0+mm(q[0]),y0-mm(hi)]]});const lo=Math.min(...outline.map(q=>q[0])),hi=Math.max(...outline.map(q=>q[0]));const left=outline.filter(q=>q[0]===lo),right=outline.filter(q=>q[0]===hi);markup+=poly([[lo,Math.max(...left.map(q=>q[1]))],[hi,Math.max(...right.map(q=>q[1]))],[hi,Math.min(...right.map(q=>q[1]))],[lo,Math.min(...left.map(q=>q[1]))]],fill(p))}
- markup+='<path d="M70 '+(y0-635)+' L2040 '+(y0-2030)+'" fill="none" stroke="#64748b" stroke-dasharray="8 8"/><path d="M70 2190 H2040 M70 2178 V2202 M2040 2178 V2202" stroke="#334155"/><text x="950" y="2220">1970 mm</text><text x="70" y="2290">Plan - closed parts</text>';
+ markup+='<path d="M70 '+(y0-635)+' L'+end+' '+(y0-mm(H(width/1000)))+'" fill="none" stroke="#64748b" stroke-dasharray="8 8"/><path d="M70 2190 H'+end+' M70 2178 V2202 M'+end+' 2178 V2202" stroke="#334155"/><text x="950" y="2220">'+width+' mm</text><text x="70" y="2290">Plan - closed parts</text>';
  for(const p of all)markup+=poly(p.pts.map(([x,z])=>[x0+mm(x),z0+mm(z)]),fill(p));
  markup+='<text x="70" y="'+(z0+depth+45)+'">Modeled depth '+depth+' mm - verify site and hardware before cutting</text></g></svg>';
  download(prefix()+'-concept.svg',markup,'image/svg+xml');
