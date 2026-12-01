@@ -67,12 +67,14 @@ export function createPBRMaterials(T,renderer,colors){
   else if(['paint','furniturePaint','door','doorPanel','frame','skirting'].includes(k))cfg={...cfg,roughness:1,roughnessMap:lacquer.rough,normalMap:lacquer.normal,normalScale:new T.Vector2(.13,.13),clearcoat:.12,clearcoatRoughness:.36};
   else if(k==='metal')cfg={...cfg,roughness:1,metalness:1,roughnessMap:metal.rough,normalMap:metal.normal,normalScale:new T.Vector2(.22,.22)};
   else if(k==='roomTile')cfg={...cfg,roughness:1,roughnessMap:tile.rough,normalMap:tile.normal,normalScale:new T.Vector2(.12,.12),clearcoat:.20,clearcoatRoughness:.25};
+  else if(k==='glass')cfg={...cfg,color:colors[k],roughness:.12,ior:1.50,transparent:true,opacity:.085,depthWrite:false,clearcoat:1,clearcoatRoughness:.10};
+  else if(k==='windowFrame')cfg={...cfg,roughness:.46};
   else if(k==='floor')cfg={...cfg,color:'#89623d',roughness:.76};
   if(['doorPanel','frame','skirting','wc'].includes(k))Object.assign(cfg,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   materials[k]=physical(cfg);
   // Ray-traced shadows must use opaque surfaces even when raster cutaway lights
   // intentionally suppress some mesh shadow casting.
-  materials[k].castShadow=true;
+  materials[k].castShadow=k!=='glass';
  }
  boardMaterial.castShadow=true;
  return {materials,boardMaterial};

@@ -1,4 +1,4 @@
-import {$,val,box} from './core.js';
+import {$,val,box,state} from './core.js';
 import {architecture} from './staircase.js';
 
 // Interior shell dimensions and room topology read from the 2022 ground-floor
@@ -19,8 +19,9 @@ export function groundWCBounds(w){
 }
 // Construct a wall in disjoint spans around genuine openings. Direction X
 // denotes a wall of fixed X, running along Z; direction Z is the converse.
-// Glazing is left optically open so the physical sky can illuminate the model.
-function apertureWall(axis,origin,start,end,thickness,height,openings=[],cut=false){
+// Exterior glazing shares the actual opening geometry with daylight emitters.
+// A thin clear pane is represented with alpha-blended PBR for fast interaction.
+function apertureWall(axis,origin,start,end,thickness,height,openings=[],cut=false,inward=0){
  const cap=cut?Math.min(.26,height):height;
  const span=(a,b,y,h,mat='wall',normal=origin,t=thickness)=>{
   if(b-a<=1e-8||h<=1e-8)return;
@@ -33,13 +34,22 @@ function apertureWall(axis,origin,start,end,thickness,height,openings=[],cut=fal
   span(cursor,a,0,cap);
   const sill=Math.min(cap,o.sill),head=Math.min(cap,o.head);
   span(a,b,0,sill);span(a,b,head,cap-head);
+  if(inward&&o.kind==='glazed'){
+   const normal=origin+(inward>0?thickness+.025:-.025),centre=(a+b)/2,y=(o.sill+o.head)/2;
+   state.windows.push({x:axis==='x'?normal:centre,y,z:axis==='x'?centre:normal,width:b-a-.076,height:o.head-o.sill-.076,nx:axis==='x'?inward:0,nz:axis==='z'?inward:0});
+  }
   if(!cut){
-   const f=.038,normal=origin+thickness*.5-.025,depth=.05;
-   span(a,a+f,o.sill,o.head-o.sill,'frame',normal,depth);
-   span(b-f,b,o.sill,o.head-o.sill,'frame',normal,depth);
-   span(a+f,b-f,o.head-f,f,'frame',normal,depth);
-   if(o.sill>0||o.kind==='glazed')span(a+f,b-f,o.sill,f,'frame',normal,depth);
-   if(o.kind==='glazed'&&b-a>1.0)span((a+b)/2-f/2,(a+b)/2+f/2,o.sill+f,o.head-o.sill-2*f,'frame',normal,depth);
+   const f=.038,normal=origin+thickness*.5-.025,depth=.05,frameMat=o.kind==='glazed'?'windowFrame':'frame';
+   span(a,a+f,o.sill,o.head-o.sill,frameMat,normal,depth);
+   span(b-f,b,o.sill,o.head-o.sill,frameMat,normal,depth);
+   span(a+f,b-f,o.head-f,f,frameMat,normal,depth);
+   if(o.sill>0||o.kind==='glazed')span(a+f,b-f,o.sill,f,frameMat,normal,depth);
+   if(o.kind==='glazed'&&b-a>1.0)span((a+b)/2-f/2,(a+b)/2+f/2,o.sill+f,o.head-o.sill-2*f,frameMat,normal,depth);
+   if(o.kind==='glazed'){
+    const paneNormal=origin+thickness*.5-.004,mid=(a+b)/2;
+    if(b-a>1.0){span(a+f,mid-f/2,o.sill+f,o.head-o.sill-2*f,'glass',paneNormal,.008);span(mid+f/2,b-f,o.sill+f,o.head-o.sill-2*f,'glass',paneNormal,.008)}
+    else span(a+f,b-f,o.sill+f,o.head-o.sill-2*f,'glass',paneNormal,.008);
+   }
    if(o.kind==='entry')span(a+f,b-f,.012,o.head-f-.012,'door',normal+.006,.038);
   }
   cursor=b;
@@ -67,17 +77,17 @@ export function buildGroundFloor(b,right,w,wb){
   opening(minZ+.90,minZ+2.10,0,2.15),
   opening(minZ+4.27,minZ+5.17,0,2.15,'entry'),
   opening(minZ+6.47,minZ+7.67,0,2.15)
- ],overview);
+ ],overview,1);
  apertureWall('x',maxX,minZ,maxZ,ext,h,[
   opening(minZ+.90,minZ+1.50,1.05,1.80),
   opening(minZ+2.78,minZ+3.98,0,2.15),
   opening(minZ+5.82,minZ+7.42,0,2.15)
- ]);
+ ],false,-1);
  // Dressing window shown on the side facade. The living-room side wall is
  // solid on the plan. Near exterior walls are cut only in the overview.
  apertureWall('z',minZ-ext,minX,maxX,ext,h,[
   opening(minX+4.13,minX+5.33,.90,2.15)
- ]);
+ ],false,1);
  apertureWall('z',maxZ,minX,maxX,ext,h,[],overview);
  // Bedroom / dressing transition. Preserve the photographed local bedroom
  // door; do not move it to the earlier construction-plan door location.

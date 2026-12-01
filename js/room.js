@@ -4,7 +4,7 @@ import {doorGeometry,addPaneledDoor,addWC,wcOpening} from './doors.js';
 import {extendedContext,groundBounds,groundWCBounds,buildGroundFloor} from './ground-floor.js';
 import {buildFurniture,rightDepth} from './options/index.js';
 import {doorAngle} from './motion.js';
-function build(){state.objects=[];state.marks=[];parts.clear();const r=val('radius'),corr=val('corridor'),gap=val('gap'),dw=val('doorWidth'),theta=doorAngle('bedroom'),wc=val('wc'),opp=.82+corr,dx=1.97+gap,dr=dx+dw;
+function build(){state.objects=[];state.marks=[];state.windows=[];parts.clear();const r=val('radius'),corr=val('corridor'),gap=val('gap'),dw=val('doorWidth'),theta=doorAngle('bedroom'),wc=val('wc'),opp=.82+corr,dx=1.97+gap,dr=dx+dw;
 for(const id of ['radius','corridor','doorWidth','gap','wc','stairWidth','projection','wcWidth'])$(id+'V').value=$(id).value+' mm';$('swingV').value=$('swing').value+'°';
 
 if(!$('stairOnly').checked)buildFurniture(state.active,r,$('niche').checked);
