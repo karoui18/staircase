@@ -1,5 +1,6 @@
 import {buildA} from './A.js';
 import {state} from '../core.js';
+import {activeStudy,buildStudy} from '../design/study.js';
 import {applyFinish,furnitureMaterial} from '../materials/finishes.js';
 import {buildB} from './B.js';
 import {buildC} from './C.js';
@@ -15,8 +16,8 @@ const designs=[
 {id:'F',title:'Rounded hybrid',short:'6 drawers + curved column',use:'Shoes · tools · linen · open niche · full-height storage',widths:[450,450,470,600],radius:300}
 ];
 const builders={A:buildA,B:buildB,C:buildC,D:buildD,E:buildE,F:buildF};
-function buildFurniture(id,r,niche){const f=builders[id];if(!f)throw Error('Unknown option '+id);const palette=applyFinish(),start=state.objects.length;f(r,niche);for(let i=start;i<state.objects.length;i++){const o=state.objects[i];o.mat=furnitureMaterial(o.mat,palette)}}
+function buildFurniture(id,r,niche){const f=builders[id];if(!f)throw Error('Unknown option '+id);const palette=applyFinish(),start=state.objects.length,study=activeStudy(id);if(!state.thumbnailMode)state.storage=[];if(study&&!state.thumbnailMode)buildStudy(id,r,niche,study);else f(r,niche);for(let i=start;i<state.objects.length;i++){const o=state.objects[i];o.mat=furnitureMaterial(o.mat,palette);o.furniture=true}}
 // Closed modeled right-column depths, including rear offset and hardware allowance.
-function rightDepth(id){return .82}
+function rightDepth(id){return (activeStudy(id)?.depth??820)/1000}
 
 export {designs,builders,buildFurniture,rightDepth};

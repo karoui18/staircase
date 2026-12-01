@@ -1,0 +1,49 @@
+import {$,state,opened} from '../core.js';
+import {designs} from '../options/index.js';
+import {studies,makeStudy,validateStudy,activeStudy} from './study.js';
+import {clearance,storageSummary,analyze} from './analysis.js';
+import {exportPanels,exportSVG,exportDXF,exportStudy} from './export.js';
+import {cancelMotion} from '../motion.js';
+let refreshScene=()=>{};
+function resetOpen(){for(const key of opened)cancelMotion(key);opened.clear()}
+function field(label,id,value,min,max){const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type='number';i.id=id;i.value=value;i.min=min;i.max=max;i.step=1;i.required=true;l.append(i);return l}
+export function syncDesignPanel(){
+ const d=designs.find(d=>d.id===state.active),s=activeStudy(),form=$('studyFields');
+ $('studyBadge').textContent=s?'Editable study of '+d.id:'Original '+d.id+' preserved';
+ $('studyCopy').disabled=!!s;$('studyReset').disabled=!s;
+ form.replaceChildren();if(!s){form.classList.add('hidden');return}
+ form.classList.remove('hidden');
+ s.widths.forEach((w,i)=>form.append(field('Module '+(i+1)+' width (mm)','studyW'+i,w,250,1100)));
+ form.append(field('Cabinet depth (mm)','studyD',s.depth,450,820),field('Upper depth (mm)','studyU',s.upperDepth,250,820),field('Drawers per bank','studyN',s.drawers,1,3),field('Shelves per cupboard','studyS',s.shelves,1,5));
+ const btn=document.createElement('button');btn.className='quiet-btn';btn.type='submit';btn.textContent='Apply to copy';form.append(btn);
+}
+export function updateDesignMetrics(){
+ const c=clearance(),s=storageSummary();
+ $('designClearance').textContent=c?c.closed+' mm closed / '+c.current+' mm current':'Furniture hidden';
+ $('designVolume').textContent=c?s.total+' L estimated':'—';
+ $('designBreakdown').textContent=Object.entries(s.groups).filter(([,v])=>v>0).map(([k,v])=>k+': '+Math.round(v)+' L').join(' · ');
+ $('designAudit').textContent='Run sweep analysis after changing the design or door position.';
+ $('designAudit').classList.remove('audit-warning');
+ $('analyzeDesign').disabled=!c;for(const id of ['exportSVG','exportDXF','exportPanels','exportStudy'])$(id).disabled=!c;
+}
+export function initDesignPanel(refresh){
+ refreshScene=refresh;
+ $('studyCopy').onclick=()=>{const d=designs.find(d=>d.id===state.active);studies.set(d.id,makeStudy(d));resetOpen();syncDesignPanel();refreshScene()};
+ $('studyReset').onclick=()=>{studies.delete(state.active);resetOpen();syncDesignPanel();refreshScene()};
+ $('studyFields').onsubmit=e=>{
+  e.preventDefault();const d=designs.find(d=>d.id===state.active),n=d.widths.length;
+  const s={widths:Array.from({length:n},(_,i)=>Number($('studyW'+i).value)),depth:Number($('studyD').value),upperDepth:Number($('studyU').value),drawers:Number($('studyN').value),shelves:Number($('studyS').value)};
+  if(!validateStudy(s,n)){$('studyError').textContent='Module widths must total 1970 mm. Upper depth cannot exceed cabinet depth; check the input ranges.';return}
+  $('studyError').textContent='';studies.set(d.id,s);resetOpen();refreshScene();
+ };
+ $('analyzeDesign').onclick=()=>{
+  const r=analyze(),out=$('designAudit');out.replaceChildren();
+  const summary=document.createElement('p');summary.textContent='Minimum sampled furniture passage: '+r.min+' mm. '+r.findings.length+' potential interference(s) across 12 opening increments.';out.append(summary);
+  if(r.min<700){const warning=document.createElement('p');warning.textContent='Below the 700 mm study target; verify circulation and accessibility.';out.append(warning)}
+  for(const f of r.findings.slice(0,12)){const p=document.createElement('p');p.textContent=f.kind+': '+f.part+' / '+f.against+' at '+f.pose+'% open';out.append(p)}
+  if(r.findings.length>12){const p=document.createElement('p');p.textContent='Additional findings: '+(r.findings.length-12);out.append(p)}
+  const note=document.createElement('p');note.textContent='Advisory only: sampled polygon checks against modeled geometry; closed joints, hidden hardware and continuous collision certification are excluded.';out.append(note);
+  out.classList.toggle('audit-warning',r.findings.length>0||r.min<700);
+ };
+ $('exportSVG').onclick=exportSVG;$('exportDXF').onclick=exportDXF;$('exportPanels').onclick=exportPanels;$('exportStudy').onclick=exportStudy;
+}

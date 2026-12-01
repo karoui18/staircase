@@ -1,6 +1,8 @@
 import {H,rect,fn,state,partKey,registerPart,pickable,movePrism,prism,box,segment} from '../core.js';
 import {motionValue,rotationMotion,slideMotion} from '../motion.js';
-function cabinet(x,w,d,lo,hi,mat='wood',handle=true){
+// Storage estimates use clear modeled voids, not external cabinet volume.
+function storage(type,x,w,depth,height,litres){if(!state.thumbnailMode&&litres>0)state.storage.push({type,x,w,depth,height,litres})}
+function cabinet(x,w,d,lo,hi,mat='wood',handle=true,shelfCount=null){
  const top=fn(hi),t=.018,flat=Math.min(top(x),top(x+w));if(flat<lo+.001)return;
  // Short wedge stays a fixed filler when a hinged opening cannot be useful.
  if(flat<lo+.10){prism(rect(x+.002,w-.004,0,d),lo,hi,mat);return}
@@ -12,12 +14,16 @@ function cabinet(x,w,d,lo,hi,mat='wood',handle=true){
  box(x+t,lo,t,w-2*t,t,front-t,mat);
  prism(rect(x+t,w-2*t,t,front-t),a=>Math.max(lo+t,top(a)-t),hi,mat);
  const inner=flat-lo;
- if(lo>.1&&inner>.32)box(x+t,lo+inner*.52,t,w-2*t,t,front-t,mat);
- if(lo===0&&w>=.40&&inner>1.0){
+ if(shelfCount!==null){for(let i=1;i<=shelfCount;i++){const y=lo+t+(inner-2*t)*i/(shelfCount+1);box(x+t,y,t,w-2*t,t,front-t,mat)}}
+ else if(lo>.1&&inner>.32)box(x+t,lo+inner*.52,t,w-2*t,t,front-t,mat);
+ if(shelfCount===null&&lo===0&&w>=.40&&inner>1.0){
   box(x+t,lo+inner*.78,t,w-2*t,t,front-t,mat);
   box(x+t+.025,lo+inner*.72,front*.52,w-2*t-.05,.023,.023,'metal');
   box(x+t,lo+.21,t,w-2*t,t,front-t,mat);
  }
+ const ns=shelfCount??(lo>.1&&inner>.32?1:lo===0&&w>=.40&&inner>1.0?2:0);
+ const clearH=Math.max(0,(top(x+t)+top(x+w-t))/2-lo-2*t-ns*t);
+ storage('Cupboard',x,w-2*t,front-t,clearH,(w-2*t)*(front-t)*clearH*1000);
  // Hinge at the high/right side; the latch/handle is on the free left edge.
  pickable(key,()=>{
   movePrism(rect(x+.002,w-.004,front,.021),lo+.002,a=>Math.max(lo+.003,top(a)-.002),mat,px,pz,angle);
@@ -33,6 +39,7 @@ function openShelves(x,w,d,lo,hi,levels){
  // Top fits between side/back panels instead of overlapping their outer faces.
  prism(rect(x+t,w-2*t,t,d-t),a=>Math.max(lo,top(a)-t),hi,'accentWood');
  for(let i=0;i<levels;i++){const y=lo+i*(Math.min(top(x),top(x+w))-lo)/levels;box(x+t,y,t,w-2*t,t,d-t,'accentWood')}
+ const clearH=Math.max(0,(top(x+t)+top(x+w-t))/2-lo-(levels+1)*t);storage('Open shelves',x,w-2*t,d-t,clearH,(w-2*t)*(d-t)*clearH*1000);
 }
 function drawers(x,w,d,lo,hi,count){
  const top=fn(hi),bottom=lo+.05,flat=Math.min(top(x),top(x+w)),step=(flat-bottom)/count,t=.018;
@@ -42,6 +49,7 @@ function drawers(x,w,d,lo,hi,count){
  for(let j=0;j<count;j++){
   const y=bottom+j*step,key=partKey('drawer',x,lo,j),pose=motionValue(key),travel=Math.min(.43,d*.62),pull=travel*pose;
   registerPart(key,'Drawer '+(j+1)+' · '+Math.round(x*1000)+' mm');
+  const iw=w-2*t-.010-.024,idepth=d-.03-t-.006-.024,ih=Math.max(.025,step*.68);storage('Drawer',x,iw,idepth,ih,iw*idepth*ih*1000);
   pickable(key,()=>{
    box(x+.004,y+.003,d-.03+pull,w-.008,step-.006,.03,'paint');
    box(x+w*.33,y+step*.78,d+pull,w*.34,.012,.012,'dark');
@@ -55,9 +63,10 @@ function drawers(x,w,d,lo,hi,count){
  }
  if(typeof hi==='function'&&top(x+w)>flat+.001)prism(rect(x,w,0,d),flat,hi,'wood');
 }
-function base(widths,upperDepth=.45,niche=false){
- let x=0;for(const w of widths){drawers(x,w,.82,0,.587,2);x+=w}
- box(0,.587,0,x,.033,.82,'accentWood');
+function base(widths,upperDepth=.45,niche=false,config=null){
+ const depth=config?.depth??.82,count=config?.count??2;
+ let x=0;for(const w of widths){drawers(x,w,depth,0,.587,count);x+=w}
+ box(0,.587,0,x,.033,depth,'accentWood');
  let a=0;
  widths.forEach((w,i)=>{
   if(niche&&i===widths.length-1){
@@ -65,7 +74,7 @@ function base(widths,upperDepth=.45,niche=false){
    for(let q=a+.045;q<a+w-.025;q+=.045)prism(rect(q,.012,.022,.008),.64,q=>H(q)-.018,'tread');
    box(a+w*.34,.64,.18,.12,.13,.12,'pot');
    prism([[a+w*.32,.22],[a+w*.39,.15],[a+w*.55,.19],[a+w*.60,.27],[a+w*.42,.32]],.77,.95,'plant');
-  }else cabinet(a,w,upperDepth,.62,H,'wood',i>0);
+  }else cabinet(a,w,upperDepth,.62,H,'wood',i>0,config?.shelves??null);
   a+=w;
  });
 }
@@ -76,9 +85,9 @@ function bench(x,w,d){
  for(let q=x+.025;q<x+w-.015;q+=.055)prism(rect(q,.012,.022,.008),.45,H,'tread');
  for(const f of [.38,.64,.85]){const q=x+w*f,y=Math.min(1.34,H(q)-.12);box(q-.012,y,.032,.024,.025,.035,'dark')}
 }
-function roundedColumn(x,r){
- r=Math.max(0,Math.min(1.97-x,.82,r));
- const right=1.97,front=.82,t=.022,top=H,key=partKey('rounded',x,0);
+function roundedColumn(x,r,depth=.82){
+ r=Math.max(0,Math.min(1.97-x,depth,r));
+ const right=1.97,front=depth,t=.022,top=H,key=partKey('rounded',x,0);
  const outline=[[x,0],[right,0]],curve=[];
  if(r>0){for(let i=0;i<=36;i++){const a=i*Math.PI/72;curve.push([right-r+r*Math.cos(a),front-r+r*Math.sin(a)])}}
  else curve.push([right,front]);
@@ -100,6 +109,9 @@ function roundedColumn(x,r){
  function clipLeft(poly,min){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ia=a[0]>=min,ib=b[0]>=min;if(ia)out.push(a);if(ia!==ib){const f=(min-a[0])/(b[0]-a[0]);out.push([min,a[1]+f*(b[1]-a[1])])}}return out}
  const shelf=clipLeft(inner,x+inset);
  prism(shelf,shelfY,shelfY+t,'wood');prism(shelf,.21,.21+t,'wood');
+ // Conservative usable height under the slope and actual inset shelf footprint.
+ const clearH=Math.max(0,H(x+inset)-4*t),area=Math.abs(shelf.reduce((sum,p,i)=>{const q=shelf[(i+1)%shelf.length];return sum+p[0]*q[1]-p[1]*q[0]},0))/2;
+ storage('Rounded cupboard',x,right-x-2*t,front-2*t,clearH,area*clearH*1000);
  const barDepth=Math.max(.15,(front-r)*.5);
  box(x+.05,shelfY-.08,barDepth,right-x-.10,.025,.025,'metal');
  // Curved front is a single conceptual leaf, pivoted at the end of the arc.
