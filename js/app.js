@@ -23,7 +23,7 @@ function selectOption(id){
 }
 function initSidebar(){
  $('layoutCount').textContent=designs.length+' layouts';
- $('optionList').innerHTML=designs.map(d=>(d.id==='A'||d.id==='G'||d.id==='M'||d.id==='N'?'<div class="design-group-label">'+(d.id==='A'?'Original designs A–F':d.id==='G'?'New concepts G–L':d.id==='M'?'A variation · rounded shelves':'Web & Pinterest inspiration · N–W')+'</div>':'')+'<button type="button" class="option-card" id="opt'+d.id+'" aria-pressed="false"><span class="snapshot"></span><span class="option-text"><span class="option-index">OPTION '+d.id+'</span><strong>'+d.title+'</strong><small>'+d.short+'</small></span></button>').join('');
+ $('optionList').innerHTML=designs.map(d=>(d.id==='A'||d.id==='G'||d.id==='M'||d.id==='N'||d.id==='X'?'<div class="design-group-label">'+(d.id==='A'?'Original designs A–F':d.id==='G'?'New concepts G–L':d.id==='M'?'A variation · rounded shelves':d.id==='N'?'Web & Pinterest inspiration · N–W':'M collection · X–AC')+'</div>':'')+'<button type="button" class="option-card" id="opt'+d.id+'" aria-pressed="false"><span class="snapshot"></span><span class="option-text"><span class="option-index">OPTION '+d.id+'</span><strong>'+d.title+'</strong><small>'+d.short+'</small></span></button>').join('');
  for(const d of designs)$('opt'+d.id).addEventListener('click',()=>selectOption(d.id));
 }
 function render(interactive=false){if(state.three)state.three.draw(interactive===true);else svgRender()}
