@@ -64,7 +64,7 @@ export function installWalk({render,look,interact}){
  window.addEventListener('keyup',e=>{const k=mapping[e.code]||(e.key==='Shift'?'run':null);if(k){keys.delete(k);if(!keys.size)stop()}});
  window.addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  $('walkLock').onclick=()=>{stage.focus({preventScroll:true});if(document.pointerLockElement===stage){document.exitPointerLock();return}if(stage.requestPointerLock){try{const p=stage.requestPointerLock();p?.catch(()=>{$('walkHint').textContent='Pointer lock unavailable; drag to look and use WASD / arrows.'})}catch(e){$('walkHint').textContent='Drag to look; use WASD / arrows.'}}};
- document.addEventListener('pointerlockchange',()=>{$('walkLock').textContent=document.pointerLockElement===stage?'Release mouse (Esc)':'Capture mouse';stop()});
+ document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===stage;stage.classList.toggle('walk-locked',locked);$('walkLock').textContent=locked?'Release mouse (Esc)':'Capture mouse';stop()});
  document.addEventListener('mousemove',e=>{if(enabled()&&document.pointerLockElement===stage)look(e.movementX,e.movementY)});
  $('walkReset').onclick=()=>{resetWalk();state.az=state.el=0;state.zoom=1;stage.focus({preventScroll:true});render(false)};
  for(const btn of document.querySelectorAll('[data-walk]')){
