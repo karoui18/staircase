@@ -78,3 +78,23 @@ function parquetGrainCanvas(){
 }
 
 export {parquet,floorBounds,floorBoards,svgFloor,parquetGrainCanvas};
+
+// Bake the existing mitred plank pattern into a repeating 2.24m texture.
+// 16 pitches and eight rows preserve the geometric pattern and join spacing.
+export const parquetPeriod=2.24;
+export function parquetAtlas(T,renderer){
+ const c=document.createElement('canvas');c.width=c.height=1024;
+ const ctx=c.getContext('2d'),n=c.width/parquetPeriod;
+ ctx.fillStyle='#89623d';ctx.fillRect(0,0,c.width,c.height);
+ for(const b of floorBoards({minX:0,maxX:parquetPeriod,minZ:0,maxZ:parquetPeriod})){
+  const point=([x,z])=>[x*n,(parquetPeriod-z)*n];
+  ctx.beginPath();b.pts.forEach((p,i)=>{const [x,y]=point(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();
+  ctx.fillStyle=b.color;ctx.fill();ctx.save();ctx.clip();
+  for(const [i,l] of boardGrain(b).entries()){
+   ctx.beginPath();l.forEach((p,j)=>{const [x,y]=point(p);j?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+   ctx.strokeStyle=i%4===0?'rgba(246,213,160,.28)':'rgba(111,71,34,.21)';ctx.lineWidth=i%4===0?.85:.6;ctx.stroke();
+  }
+  ctx.restore();
+ }
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+}

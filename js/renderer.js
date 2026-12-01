@@ -1,6 +1,7 @@
 import {$,stage,status,state,colors} from './core.js';
 import {stairMaterials} from './staircase.js';
-import {floorBounds,floorBoards} from './floor.js';
+import {parquetAtlas,parquetPeriod} from './floor.js';
+import {createContactCache,attachContactUV} from './lighting/contact-cache.js';
 import {createPBRMaterials,applyMaterialUV} from './materials/pbr.js';
 import {drawCamera} from './camera.js';
 import {createLighting} from './lighting/index.js';
@@ -8,12 +9,13 @@ import {createGIController} from './lighting/gi.js';
 import {isAnimating,relativeTransform} from './motion.js';
 import {createArchitecturePost} from './lighting/post.js';
 export async function createRenderer(){
- const T=await import('three'),scene=new T.Scene();scene.background=new T.Color('#eae7e0');
+ const [T,{mergeGeometries}]=await Promise.all([import('three'),import('three/addons/utils/BufferGeometryUtils.js')]),scene=new T.Scene();scene.background=new T.Color('#eae7e0');
  const camera=new T.PerspectiveCamera(36,1,.08,25),ortho=new T.OrthographicCamera(-1,1,1,-1,.08,25);
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;
+ const maxRatio=Math.min(devicePixelRatio||1,1.5);renderer.setPixelRatio(maxRatio);renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;
  const group=new T.Group();scene.add(group);
  let gi=null,mode='studio',serial=0,giPending=null,post=null,postPending=null,postError=false,idle=0,stillRequested=false,lastStillKey=null;
+ const meshCache=new Map(),batchCache=new Map(),contactCache=createContactCache(T);let contactMap=null;
  const lighting=createLighting(T,renderer,scene,$('lightingStatus'));
  function cameraKey(cam){cam.updateMatrixWorld(true);return [...cam.matrixWorld.elements,...cam.projectionMatrix.elements,renderer.domElement.width,renderer.domElement.height].map(v=>Math.round(v*1e7)).join(',')}
  const draw3=(interactive=false)=>{
@@ -22,9 +24,14 @@ export async function createRenderer(){
   const moving=isAnimating()||interactive,key=cameraKey(cam);
   if(stillRequested&&(moving||key!==lastStillKey)){gi?.suspend();stillRequested=false}
   if(stillRequested&&!moving)return;
-  const ao=['architecture','rt','gi'].includes(mode)&&$('ambientOcclusion').checked&&post&&!postError&&!moving&&$('view').value!=='top';
+  const fast=$('realtimeQuality').value==='speed';
+  const ratio=moving?Math.min(maxRatio,.85):fast?Math.min(maxRatio,1):maxRatio;
+  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+  materials.floor.aoMapIntensity=$('ambientOcclusion').checked&&['architecture','rt','gi'].includes(mode)?1:0;
+  const ao=['architecture','rt','gi'].includes(mode)&&$('ambientOcclusion').checked&&post&&!postError&&!moving&&!fast&&$('view').value!=='top';
   if(ao){try{post.render(cam)}catch(e){postError=true;console.warn('AO fallback',e);scene.overrideMaterial=null;renderer.setRenderTarget(null);renderer.render(scene,cam)}}
   else {renderer.setRenderTarget(null);renderer.render(scene,cam)}
+  $('renderStats').textContent=renderer.info.render.calls+' draw calls · '+meshCache.size+' cached geometries · '+contactCache.size()+' contact maps';
   if(mode==='architecture')$('lightingStatus').textContent='Architecture · real-time PBR'+(postError?' · AO unavailable':ao?' + GTAO':moving?' · interactive':'');
   if(['rt','gi'].includes(mode))$('lightingStatus').textContent='Interactive PBR · refine still manually';
   if(interactive&&!isAnimating())idle=setTimeout(()=>draw3(false),150);
@@ -52,39 +59,64 @@ export async function createRenderer(){
   if(token===serial)draw3();
  }
  function updateLighting(){gi?.invalidate();stillRequested=false;lighting.update();draw3()}
- function restartGI(){if(!['rt','gi'].includes(mode)||!gi||isAnimating())return;clearTimeout(idle);const cam=drawCamera({renderer,scene,camera,ortho,render:false});if(!cam)return;lastStillKey=cameraKey(cam);stillRequested=true;gi.start(cam,lastStillKey)}
+ $('realtimeQuality').addEventListener('change',()=>{gi?.suspend();stillRequested=false;draw3()});
+ function restartGI(){if(!['rt','gi'].includes(mode)||!gi||isAnimating())return;clearTimeout(idle);renderer.setPixelRatio($('realtimeQuality').value==='speed'?Math.min(maxRatio,1):maxRatio);const cam=drawCamera({renderer,scene,camera,ortho,render:false});if(!cam)return;lastStillKey=cameraKey(cam);stillRequested=true;gi.start(cam,lastStillKey)}
  function refineGI(){if(stillRequested)gi?.refine()}
  function resetGI(){gi?.invalidate();stillRequested=false;draw3()}
  function exposureGI(){if(stillRequested)restartGI();else draw3()}
  function pauseGI(){if(['rt','gi'].includes(mode)&&gi)gi.togglePause()}
 
-const {materials,boardMaterial}=createPBRMaterials(T,renderer,colors);
-function addParquet(o){
- const positions=[],uvs=[],cols=[],y=o.hi(0)+.001;
- for(const b of floorBoards(floorBounds(o))){
-  const color=new T.Color(b.color);
-  // Keep the wood from washing out under the bright scene lights.
-  color.multiplyScalar(.92);
-  const emit=([x,z])=>{
-   const dx=x-b.x,dz=z-b.z;
-   const across=(dx-b.dir*dz)/Math.SQRT2,along=(b.dir*dx+dz)/Math.SQRT2;
-   positions.push(x,y,z);
-   uvs.push(across/.12+b.seed*.013,along/.48+b.seed*.021);
-   cols.push(color.r,color.g,color.b);
-  };
-  // XZ polygon winding reversed to give the board a +Y-facing normal.
-  for(let i=1;i<b.pts.length-1;i++){emit(b.pts[0]);emit(b.pts[i+1]);emit(b.pts[i])}
+const {materials}=createPBRMaterials(T,renderer,colors);
+materials.floor.map=parquetAtlas(T,renderer);materials.floor.color.set(0xffffff);materials.floor.roughness=.57;
+function cached(cache,key,make){if(cache.has(key)){const v=cache.get(key);cache.delete(key);cache.set(key,v);return v}const v=make();cache.set(key,v);return v}
+function trim(cache,limit,live){for(const [k,g] of cache){if(cache.size<=limit)break;if(!live.has(g)){g.dispose();cache.delete(k)}}}
+function geometry(o){
+ const sh=new T.Shape();o.pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();
+ const g=new T.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});g.rotateX(-Math.PI/2);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),v=Math.max(0,Math.min(1,p.getY(i))),l=o.lo(x,z);p.setY(i,l+(o.hi(x,z)-l)*v)}
+ p.needsUpdate=true;g.computeVertexNormals();applyMaterialUV(g,o);
+ if(o.mat==='floor'){
+  const uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/parquetPeriod,p.getZ(i)/parquetPeriod);
+  uv.needsUpdate=true;attachContactUV(T,g,contactMap);
  }
- const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
- geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
- geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));
- geo.computeVertexNormals();geo.computeBoundingSphere();
- const m=new T.Mesh(geo,boardMaterial);m.name='Honey oak chevron boards';m.receiveShadow=true;m.castShadow=false;group.add(m);
+ g.computeBoundingSphere();return g;
 }
-function rebuild3(){gi?.invalidate();stillRequested=false;lighting.update();for(const o of [...group.children]){group.remove(o);o.geometry.dispose()}for(const k in materials)materials[k].color.set(k==='floor'?'#89623d':colors[k]);const seen=new Set();for(const o of state.objects){const signature=o.mat+'|'+(o.pick||'')+'|'+o.pts.map(([x,z])=>[x,z,o.lo(x,z),o.hi(x,z)].map(v=>Math.round(v*1e6)).join(',')).sort().join(';');if(seen.has(signature))continue;seen.add(signature);const sh=new T.Shape();o.pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false});g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),v=Math.max(0,Math.min(1,p.getY(i))),l=o.lo(x,z);p.setY(i,l+(o.hi(x,z)-l)*v)}p.needsUpdate=true;g.computeVertexNormals();
-applyMaterialUV(g,o);
-g.computeBoundingSphere();const m=new T.Mesh(g,materials[o.mat]);m.castShadow=!['floor','glass','doorPanel','metal','frame','skirting','wc'].includes(o.mat);m.receiveShadow=!['glass','doorPanel','metal','frame'].includes(o.mat);m.userData.noAO=o.mat==='glass';m.userData.part=o.pick;m.userData.motion=o.motion;group.add(m);if(o.mat==='floor')addParquet(o)}}
+function rebuild3(){
+ gi?.invalidate();stillRequested=false;lighting.update();group.clear();
+ contactMap=contactCache.get(state.objects);
+ const oldAO=materials.floor.aoMap;
+ materials.floor.aoMap=contactMap?.texture||null;
+ if(!!oldAO!==!!materials.floor.aoMap)materials.floor.needsUpdate=true;
+ for(const k in materials)materials[k].color.set(k==='floor'?0xffffff:colors[k]);
+ const seen=new Set(),batches=new Map(),live=new Set();
+ const create=(g,mat,cast,receive,object=null)=>{
+  const m=new T.Mesh(g,materials[mat]);m.castShadow=cast;m.receiveShadow=receive;
+  m.userData.noAO=mat==='glass';m.userData.part=object?.pick||null;m.userData.motion=object?.motion||null;
+  if(!m.userData.motion){m.updateMatrix();m.matrixAutoUpdate=false}
+  group.add(m);live.add(g);
+ };
+ for(const o of state.objects){
+  const signature=o.mat+'|'+(o.pick||'')+'|'+o.pts.map(([x,z])=>[x,z,o.lo(x,z),o.hi(x,z)].map(v=>Math.round(v*1e6)).join(',')).join(';')+(o.mat==='floor'?'|'+(contactMap?.b.join(',')||''):'');
+  if(seen.has(signature))continue;seen.add(signature);
+  const g=cached(meshCache,signature,()=>geometry(o));
+  const cast=!['floor','glass','doorPanel','metal','frame','skirting','wc'].includes(o.mat),receive=!['glass','doorPanel','metal','frame'].includes(o.mat);
+  // Keep transparent and moving parts independent. Merge only static
+  // opaque surfaces in local zones to retain frustum culling and picking.
+  if(o.pick||o.motion||o.mat==='glass'||o.mat==='floor'){create(g,o.mat,cast,receive,o);continue}
+  const x=o.pts.reduce((a,p)=>a+p[0],0)/o.pts.length,z=o.pts.reduce((a,p)=>a+p[1],0)/o.pts.length;
+  const key=o.mat+'|'+cast+'|'+receive+'|'+Math.floor(x/3)+'|'+Math.floor(z/3);
+  if(!batches.has(key))batches.set(key,{mat:o.mat,cast,receive,items:[]});
+  batches.get(key).items.push({g,signature});
+ }
+ for(const [key,b] of batches){
+  if(b.items.length===1){create(b.items[0].g,b.mat,b.cast,b.receive);continue}
+  const sig=key+'|'+b.items.map(v=>v.signature).join('||');
+  const g=cached(batchCache,sig,()=>mergeGeometries(b.items.map(v=>v.g),false));
+  if(g){g.computeBoundingSphere();create(g,b.mat,b.cast,b.receive)}
+  else for(const i of b.items)create(i.g,b.mat,b.cast,b.receive);
+ }
+ trim(meshCache,1100,live);trim(batchCache,180,live);
+}
 function updateMotion(){
  gi?.invalidate();stillRequested=false;lighting.update();
  for(const m of group.children){const motion=m.userData.motion;if(!motion)continue;const t=relativeTransform(motion);m.position.set(t.x,0,t.z);m.rotation.y=t.angle;m.updateMatrixWorld(true)}

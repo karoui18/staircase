@@ -46,7 +46,7 @@ export async function createGIController(T,renderer,scene,report){
  function progress(){show(label()+' · '+count()+' / '+limit+' samples · '+tracer.bounces+' bounces')}
  function schedule(){
   cancel();paused=false;button();const run=version;
-  if(count()>=limit){progress();button(true);return}
+  if(count()>=limit){try{tracer.renderSample();progress();button(true)}catch(e){stop();failed?.(e)}return}
   running=true;let last=-1,started=performance.now();
   function tick(){
    if(!active||run!==version||paused)return;
