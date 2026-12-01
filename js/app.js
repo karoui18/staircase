@@ -97,7 +97,7 @@ $('lightingMode').addEventListener('change',()=>{
  const mode=$('lightingMode').value,rt=mode==='rt';
  $('giSettings').classList.toggle('hidden',!['rt','gi'].includes(mode));
  $('architectureSettings').classList.toggle('hidden',!['architecture','rt','gi'].includes(mode));$('aoRow').classList.toggle('hidden',mode!=='architecture');
- for(const [id,label] of [['draft',rt?'Draft · 16 samples':'Draft · 32 samples'],['high',rt?'High · 32 samples':'High · 128 samples'],['final',rt?'Final · 64 samples':'Final · 256 samples']]){
+ for(const [id,label] of [['draft','32 samples'],['high','128 samples'],['final','256 samples']]){
   $('giQuality').querySelector('[value="'+id+'"]').textContent=label;
  }
  state.three?.setLighting(mode);
@@ -112,7 +112,8 @@ $('lightPreset').addEventListener('change',()=>{
 });
 for(const id of ['naturalLight','artificialLight'])$(id).addEventListener('input',()=>{$('lightPreset').value='custom';updateLightControls()});
 for(const id of ['lightTemperature','furnitureLED','ambientOcclusion'])$(id).addEventListener('input',updateLightControls);
-$('giQuality').addEventListener('change',()=>state.three?.restartGI());
-$('giExposure').addEventListener('input',()=>{$('giExposureV').value=(+$('giExposure').value/100).toFixed(2);state.three?.restartGI()});
+$('giQuality').addEventListener('change',()=>state.three?.refineGI());
+$('giScale').addEventListener('change',()=>state.three?.resetGI());
+$('giExposure').addEventListener('input',()=>{$('giExposureV').value=(+$('giExposure').value/100).toFixed(2);state.three?.exposureGI()});
 $('giRestart').addEventListener('click',()=>state.three?.restartGI());$('giPause').addEventListener('click',()=>state.three?.pauseGI());
 try{state.three=await createRenderer();await state.three.setLighting($('lightingMode').value)}catch(e){status.textContent='Vector preview · WebGL unavailable';$('lightingStatus').textContent='WebGL required for lighting modes';console.warn(e)}

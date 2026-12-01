@@ -105,3 +105,7 @@ The original A–F option builders remain available; session-local editable copi
 ## Expanded design collection
 
 Options G–L are six new bespoke concepts; A–F remain the original reference builders. New concepts are defined in `js/options/concepts.js`, including proposed localized LED accents and the tall sliding rack. All support editable copies and design-workbench metrics/exports. See `docs/new-concepts.md` for design rationale and limitations.
+
+## Interactive-first rendering
+
+RT and RT-GI are explicitly requested stills, not progressive work triggered by navigation. The normal view remains PBR and GTAO even when a still mode is selected. Refine still uses independent 35/65/100% resolution and 32/128/256 sample targets; a fixed view, scene and integrator retain accumulation as the sample target increases. Camera motion suspends tracing and shows rasterized interaction, with no auto-restart. A changed camera cannot reuse the old per-pixel accumulation without reprojection; the BVH is retained for camera-only changes. Scene/light changes invalidate samples. This is not hardware-accelerated real-time path tracing or temporal denoising.

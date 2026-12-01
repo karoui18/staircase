@@ -24,46 +24,66 @@ export async function createGIRig(T,renderer){
  return {group,environment:sky.environment,exposure:1,environmentIntensity:.24,update,dispose(){sun.shadow.dispose();sky.dispose()}};
 }
 
+// Still-only renderer. An accumulation is valid for exactly one scene,
+// camera, resolution and bounce budget. Sample target is not part of that key.
 export async function createGIController(T,renderer,scene,report){
  const {WebGLPathTracer}=await import('three-gpu-pathtracer');
  if(!renderer.extensions.has('EXT_color_buffer_float'))throw Error('Floating-point WebGL render targets unavailable');
  const tracer=new WebGLPathTracer(renderer);
  tracer.renderDelay=0;tracer.minSamples=1;tracer.fadeDuration=0;tracer.dynamicLowRes=false;
- tracer.rasterizeScene=false;tracer.textureSize.set(512,512);tracer.multipleImportanceSampling=true;tracer.filterGlossyFactor=.15;
- let timer=0,frame=0,active=false,dirty=true,lastCamera=null,limit=32,version=0,failed=null,paused=false,tickFn=null,lastReport='',mode='gi';
+ tracer.rasterizeScene=false;tracer.textureSize.set(512,512);tracer.multipleImportanceSampling=true;tracer.filterGlossyFactor=.35;
+ tracer.tiles.set(2,2);
+ let timer=0,frame=0,active=false,dirty=true,lastKey=null,lastCamera=null,version=0,failed=null,paused=false,running=false,mode='gi',lastReport='',limit=32;
+ const label=()=>mode==='rt'?'RT':'RT-GI';
+ const count=()=>Math.floor(tracer.samples);
+ const target=()=>({draft:32,high:128,final:256}[$('giQuality').value]||32);
  const show=t=>{lastReport=t;report(t)};
- const pauseButton=(disabled=false)=>{$('giPause').textContent=paused?'Resume':'Pause';$('giPause').disabled=disabled};
- const cancel=()=>{clearTimeout(timer);cancelAnimationFrame(frame);timer=frame=0;version++};
- function stop(){active=false;cancel();tickFn=null;paused=false;pauseButton(true)}
- function invalidate(){dirty=true;cancel()}
- function start(camera){
+ const button=(disabled=false)=>{$('giPause').textContent=paused?'Resume':'Pause';$('giPause').disabled=disabled};
+ const cancel=()=>{clearTimeout(timer);cancelAnimationFrame(frame);timer=frame=0;version++;running=false};
+ function suspend(){cancel();paused=false;button(true)}
+ function stop(){active=false;suspend()}
+ function invalidate(){dirty=true;lastKey=null;suspend()}
+ function progress(){show(label()+' · '+count()+' / '+limit+' samples · '+tracer.bounces+' bounces')}
+ function schedule(){
+  cancel();paused=false;button();const run=version;
+  if(count()>=limit){progress();button(true);return}
+  running=true;let last=-1,started=performance.now();
+  function tick(){
+   if(!active||run!==version||paused)return;
+   try{
+    tracer.renderSample();const n=count();
+    if(n!==last){last=n;progress()}
+    if(n>=limit){running=false;button(true);return}
+    if(n===0&&performance.now()-started>60000)throw Error('Path-tracing shader did not produce samples');
+    timer=setTimeout(()=>{if(active&&run===version&&!paused)frame=requestAnimationFrame(tick)},16);
+   }catch(e){stop();failed?.(e)}
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ function start(camera,key){
   if(!active||!camera)return;
-  cancel();tickFn=null;paused=false;pauseButton();const run=version;
-  const quality=$('giQuality').value,preview=mode==='rt',label=preview?'RT':'RT-GI';
-  const q=preview?(quality==='final'?{scale:1,bounces:2,samples:64}:quality==='high'?{scale:.65,bounces:2,samples:32}:{scale:.35,bounces:2,samples:16}):(quality==='final'?{scale:1,bounces:12,samples:256}:quality==='high'?{scale:.75,bounces:8,samples:128}:{scale:.35,bounces:6,samples:32});
-  tracer.renderScale=q.scale;tracer.bounces=q.bounces;tracer.transmissiveBounces=4;limit=q.samples;
+  suspend();limit=target();
+  const scale=Number($('giScale').value)/100,bounces=mode==='rt'?2:6;
+  const signature=key+'|'+mode+'|'+scale+'|'+bounces;
   renderer.toneMappingExposure=+$('giExposure').value/100;
-  show(label+' · preparing light transport…');
-  // Wait for input to settle. Rebuild BVH only for geometry/light changes.
+  const reuse=!dirty&&lastKey===signature&&lastCamera===camera;
+  if(reuse){show(label()+' · reusing '+count()+' samples');schedule();return}
+  show(label()+' · preparing still…');
+  const run=version;
   timer=setTimeout(()=>{
    if(!active||run!==version)return;
    try{
-    if(dirty){tracer.setScene(scene,camera);dirty=false;}else if(lastCamera!==camera)tracer.setCamera(camera);else tracer.updateCamera();
-    lastCamera=camera;
-    let last=-1,started=performance.now();
-    const tick=()=>{
-     if(!active||run!==version||paused)return;
-     try{
-      tracer.renderSample();
-      const n=Math.floor(tracer.samples);
-      if(n!==last){last=n;show(label+' · '+n+' / '+limit+' samples · '+q.bounces+' bounces')}
-      if(n>=limit){tickFn=null;pauseButton(true);return}
-      if(n===0&&performance.now()-started>60000)throw Error('Path-tracing shader did not produce samples');
-      timer=setTimeout(()=>{if(!paused&&active&&run===version)frame=requestAnimationFrame(tick)},80);
-     }catch(e){stop();failed?.(e)}
-    };tickFn=tick;if(!paused)frame=requestAnimationFrame(tick);
+    tracer.renderScale=scale;tracer.bounces=bounces;tracer.transmissiveBounces=4;
+    if(dirty){tracer.setScene(scene,camera);dirty=false}
+    else if(lastCamera!==camera)tracer.setCamera(camera);
+    else tracer.updateCamera();
+    // Explicit reset only when the camera/integrator signature changed.
+    tracer.reset();lastCamera=camera;lastKey=signature;schedule();
    }catch(e){stop();failed?.(e)}
-  },180);
+  },32);
  }
- return {enable(onError,renderMode='gi'){failed=onError;mode=renderMode;active=true;dirty=true},stop,invalidate,start,togglePause(){if(!active)return;paused=!paused;pauseButton();if(paused){cancelAnimationFrame(frame);frame=0;report(lastReport+' · paused')}else{report(lastReport);if(tickFn){clearTimeout(timer);frame=requestAnimationFrame(tickFn)}}},get samples(){return tracer.samples}};
+ function refine(){limit=target();if(!active||dirty||!lastKey)return;if(paused){progress();button();return}schedule()}
+ return {enable(onError,renderMode='gi'){failed=onError;mode=renderMode;active=true;dirty=true;lastKey=null},stop,suspend,invalidate,start,refine,
+ togglePause(){if(!active||!lastKey||dirty)return;if(paused){schedule();return}if(!running)return;cancel();paused=true;button();report(lastReport+' · paused')},
+ get samples(){return tracer.samples}};
 }
